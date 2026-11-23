@@ -12,6 +12,7 @@ const TEMPLATE = [
   '<!-- Social links are loaded from data.json -->',
   '<!-- Timeline items are loaded from data.json -->',
   '<!-- Projects are loaded from data.json -->',
+  '<!-- Posts are loaded from data.json -->',
   '<span id="footer-brand"></span>',
   '<span id="footer-meta"></span>',
 ].join('\n');
@@ -32,7 +33,70 @@ describe('renderStaticContent', () => {
       '<a class="nav-item" href="#timeline-section"><span>timeline</span></a>'
     );
     expect(html).not.toContain('href="#hidden-section"');
-    expect(html.match(/class="nav-item"/g)).toHaveLength(2);
+    expect(html.match(/class="nav-item"/g)).toHaveLength(3);
+  });
+
+  it('links the blog nav item to its section on the home page', () => {
+    expect(html).toContain('<a class="nav-item" href="#blog-section"><span>blog</span></a>');
+  });
+
+  it('prerenders the blog band, newest first, with each title linking to its page', () => {
+    const titles = [...html.matchAll(/<h3 class="blog-row-title"><a href="([^"]+)">([^<]+)</g)];
+    expect(titles.map(match => match[1])).toEqual(['/blog/first-post/', '/blog/bare-post/']);
+    expect(titles[0]?.[2]).toBe('First &amp; Only &lt;post&gt;');
+  });
+
+  it('dates each row, and says nothing else about the post', () => {
+    expect(html).toContain('<time class="blog-row-date" datetime="2026-05-21">21 May 2026</time>');
+  });
+
+  it('leaves the blurb, the topics and the length to the post page', () => {
+    expect(html).not.toContain('blog-card-intro');
+    expect(html).not.toContain('blog-tags');
+    // Reading time is a Medium artefact, and a band is where posts are
+    // chosen, not read. It survives in the hero of the post itself.
+    expect(html).not.toContain('blog-row-reading');
+  });
+
+  it('gives each row an id to be wired by, but does not call it a control', () => {
+    expect(html).toContain('<article class="blog-row" data-blog-item data-post-id="first-post">');
+    // Before the script runs a row does nothing, so it must not claim to be a
+    // button or take a tab stop. `initBlog` adds both.
+    expect(html).not.toContain('role="button"');
+    expect(html).not.toContain('tabindex');
+  });
+
+  it('leaves the blog placeholder comment behind', () => {
+    expect(html).not.toContain('<!-- Posts are loaded from data.json -->');
+  });
+
+  it('carries only the newest few posts, however many have been written', () => {
+    const many = createSiteData();
+    many.blog = Array.from({ length: 9 }, (_unused, index) => ({
+      id: `post-${index}`,
+      title: `Post ${index}`,
+      // Descending dates, so `post-0` is the newest and the band's first row.
+      date: `2026-0${9 - index}-01`,
+      intro: ['Intro.'],
+    }));
+
+    const band = renderStaticContent(TEMPLATE, many);
+    const ids = [...band.matchAll(/data-post-id="([^"]+)"/g)].map(match => match[1]);
+
+    expect(ids).toEqual(['post-0', 'post-1', 'post-2', 'post-3', 'post-4', 'post-5']);
+  });
+
+  it('closes the index with an archive link naming the size of the archive', () => {
+    // Last row of the list, not a note in the section header: beside the
+    // titles it says what it leads to, and it gives the list a bottom edge.
+    expect(html).toContain('<li class="blog-feed-end"><a href="/blog/">all 2 posts</a></li>');
+    expect(html.indexOf('blog-feed-end')).toBeGreaterThan(html.indexOf('data-post-id="bare-post"'));
+  });
+
+  it('leaves the archive row unwired, so it is not mistaken for a post', () => {
+    const endRow = /<li class="blog-feed-end">.*?<\/li>/s.exec(html)?.[0] ?? '';
+    expect(endRow).not.toContain('data-blog-item');
+    expect(endRow).not.toContain('data-post-id');
   });
 
   it('opens web social links in a new tab but not mailto links', () => {

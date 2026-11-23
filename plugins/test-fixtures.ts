@@ -1,3 +1,5 @@
+import { vi } from 'vitest';
+import type { Plugin, Rollup } from 'vite';
 import type { SiteData } from './types.ts';
 
 /**
@@ -56,6 +58,7 @@ export function createSiteData(): SiteData {
       { id: 'home', enabled: true, title: 'home' },
       { id: 'timeline', enabled: true, title: 'timeline' },
       { id: 'hidden', enabled: false, title: 'hidden' },
+      { id: 'blog', enabled: true, title: 'blog' },
     ],
     showcase: [
       {
@@ -83,6 +86,23 @@ export function createSiteData(): SiteData {
           video: { src: 'https://cdn.example.com/talk.mp4', type: 'video/mp4' },
           links: [],
         },
+      },
+    ],
+    blog: [
+      {
+        id: 'first-post',
+        title: 'First & Only <post>',
+        date: '2026-05-21',
+        intro: ['Opening paragraph with & and "quotes".', 'Second paragraph.'],
+        tags: ['AWS', 'SNS'],
+        readingMinutes: 6,
+        links: [{ text: 'Read on Dev.to', url: 'https://devto.example.com/p/first' }],
+      },
+      {
+        id: 'bare-post',
+        title: 'Bare post',
+        date: '2024-01-02',
+        intro: ['Only an intro.'],
       },
     ],
     timeline: [
@@ -133,6 +153,45 @@ export function createSiteData(): SiteData {
  */
 export function parseJson<T>(text: string): T {
   return JSON.parse(text) as T;
+}
+
+/** One asset a prerendering plugin writes into the bundle. */
+export interface EmittedAsset {
+  type: string;
+  fileName: string;
+  source: string;
+}
+
+/**
+ * Call a plugin's `generateBundle` hook against a fake Rollup context.
+ *
+ * The prerendering plugins are tested the same way — what did they emit,
+ * and what did they say when the stylesheet was missing — so the fake
+ * context lives here rather than in each of their test files.
+ *
+ * @param errorImpl Stands in for `this.error`; throw from it to behave as
+ * Rollup does, or return to let the hook carry on.
+ */
+export function runGenerateBundle(
+  plugin: Plugin,
+  bundle: Rollup.OutputBundle,
+  errorImpl: (message: string) => void = () => undefined
+) {
+  const emitFile = vi.fn<(file: EmittedAsset) => string>(() => 'ref');
+  const error = vi.fn(errorImpl);
+  const context = { emitFile, error } as unknown as Rollup.PluginContext;
+  type Generate = (
+    this: Rollup.PluginContext,
+    options: Rollup.NormalizedOutputOptions,
+    bundle: Rollup.OutputBundle
+  ) => void;
+
+  hookFunction(plugin.generateBundle as unknown as Generate).call(
+    context,
+    {} as Rollup.NormalizedOutputOptions,
+    bundle
+  );
+  return { emitFile, error, files: () => emitFile.mock.calls.map(([file]) => file) };
 }
 
 /**

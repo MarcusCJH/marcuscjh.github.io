@@ -29,6 +29,8 @@ describe('sitemapPlugin', () => {
       fileName: 'sitemap.xml',
       source: buildSitemap(data, dataModifiedDate()),
     });
-    expect(buildSitemap(data, '2000-01-01').match(/<loc>/g)).toHaveLength(data.showcase.length + 1);
+    expect(buildSitemap(data, '2000-01-01').match(/<loc>/g)).toHaveLength(
+      data.showcase.length + data.blog.length + 2
+    );
   });
 });

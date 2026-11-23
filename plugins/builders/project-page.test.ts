@@ -81,7 +81,9 @@ describe('renderProjectPage for a creative work', () => {
 
   it('renders the video and falls back to the default social image as given', () => {
     expect(html).toContain('<source src="https://cdn.example.com/talk.mp4" type="video/mp4">');
-    expect(html).toContain('<meta property="og:image" content="./showcase/hero&amp;main.png">');
+    expect(html).toContain(
+      '<meta property="og:image" content="https://example.com/showcase/hero&amp;main.png">'
+    );
     expect(html).not.toContain('<figure class="case-study-figure">');
   });
 

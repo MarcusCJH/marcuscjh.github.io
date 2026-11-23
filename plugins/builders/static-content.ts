@@ -1,5 +1,27 @@
 import { escapeHtml } from '../lib/escape.ts';
+import { orderedPosts, postCount } from '../lib/blog.ts';
+import { formatPostDate } from '../lib/date.ts';
+import { BLOG_PATH, postPath, projectPath, siteContext } from '../lib/site.ts';
 import type { SiteData } from '../types.ts';
+
+/**
+ * How many posts the home page's blog band carries.
+ *
+ * The band is a sample of the writing, not the index of it. Every band on
+ * the page is one screen tall, and a list that grew by a row with every
+ * post published is the one thing that would make the home page longer each
+ * time. `/blog/` is the index, and the last row of the band says how many
+ * posts are there.
+ *
+ * Six because six is what fits. Measured: a row is 88px up to about 1440px
+ * wide and grows with `--blog-title` after that (122px at 3440px), against
+ * a body row of the band that is the screen less the header and the padding.
+ * Seven rows fit from 1920px up, five at 1024x768; six is the count that
+ * fills the band at a laptop size without overflowing it. Raising this past
+ * what fits does not make the band taller -- `--screen-min` caps it -- it
+ * pushes rows out of sight, which is worse than linking to the index.
+ */
+const BAND_POSTS = 6;
 
 /** Human label shown on a timeline card for each data.json category. */
 const CATEGORY_LABELS: Record<string, string> = {
@@ -48,11 +70,47 @@ function renderTimeline(data: SiteData): string {
     .join('\n');
 }
 
+/**
+ * The home page's blog band: one row for each of the newest `BAND_POSTS`,
+ * then the archive link that closes the index.
+ *
+ * An index rather than a reading surface. The opening paragraph and the
+ * topics are in the dialog a row opens and on the post's own page, so the
+ * home page stays scannable however many posts there are. Nothing renders
+ * these rows a second time: `src/features/blog` wires the ones written
+ * here, and the reading window fetches the post's own page.
+ *
+ * The archive link is the last row rather than a note in the section header:
+ * beside the list it names what it leads to and how big it is, and it gives
+ * the index a bottom edge instead of stopping mid-air. It carries no
+ * `data-blog-item`, so `initBlog` walks straight past it.
+ */
+function renderBlog(data: SiteData): string {
+  const rows = orderedPosts(data)
+    .slice(0, BAND_POSTS)
+    .map(post => {
+      const href = postPath(post.id);
+      // `data-post-id` is the hook the browser wires to. The link is the
+      // control and is written here, so a row works without JavaScript, for
+      // a crawler and in a new tab; the browser only intercepts it.
+      return `<li>
+            <article class="blog-row" data-blog-item data-post-id="${escapeHtml(post.id)}">
+              <time class="blog-row-date" datetime="${escapeHtml(post.date)}">${escapeHtml(formatPostDate(post.date))}</time>
+              <h3 class="blog-row-title"><a href="${href}">${escapeHtml(post.title)}</a></h3>
+            </article>
+          </li>`;
+    })
+    .join('\n');
+
+  return `${rows}
+          <li class="blog-feed-end"><a href="${BLOG_PATH}">all ${escapeHtml(postCount(data.blog))}</a></li>`;
+}
+
 function renderShowcase(data: SiteData): string {
   return data.showcase
     .map((project, index) => {
       const description = project.modalContent?.description || '';
-      const title = `<a href="/projects/${encodeURIComponent(project.id)}/">${escapeHtml(project.title)}</a>`;
+      const title = `<a href="${projectPath(project.id)}">${escapeHtml(project.title)}</a>`;
       const media = project.backgroundImage
         ? `<img class="showcase-media" src="${escapeHtml(project.backgroundImage)}" alt="${escapeHtml(project.title)} project preview" loading="${index < 3 ? 'eager' : 'lazy'}" decoding="async">`
         : '';
@@ -77,7 +135,7 @@ function renderShowcase(data: SiteData): string {
  */
 export function renderStaticContent(html: string, data: SiteData): string {
   const { config } = data;
-  const name = config.real_name || config.name;
+  const { authorName: name } = siteContext(data);
 
   const textReplacements = new Map([
     [
@@ -111,6 +169,7 @@ export function renderStaticContent(html: string, data: SiteData): string {
   html = html.replace('<!-- Social links are loaded from data.json -->', renderSocialLinks(data));
   html = html.replace('<!-- Timeline items are loaded from data.json -->', renderTimeline(data));
   html = html.replace('<!-- Projects are loaded from data.json -->', renderShowcase(data));
+  html = html.replace('<!-- Posts are loaded from data.json -->', renderBlog(data));
 
   html = html.replace(
     '<span id="footer-brand"></span>',

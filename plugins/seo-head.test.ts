@@ -28,7 +28,7 @@ describe('seoHeadPlugin', () => {
     expect(Array.isArray(tags)).toBe(true);
     const list = Array.isArray(tags) ? tags : [];
     expect(list[0]).toMatchObject({ tag: 'title', injectTo: 'head-prepend' });
-    expect(list.filter(tag => tag.tag === 'script')).toHaveLength(4);
+    expect(list.filter(tag => tag.tag === 'script')).toHaveLength(5);
     expect(list.some(tag => tag.tag === 'link' && tag.attrs?.href === '/sitemap.xml')).toBe(true);
     expect(data.config.name.length).toBeGreaterThan(0);
   });

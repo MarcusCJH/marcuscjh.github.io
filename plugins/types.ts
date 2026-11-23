@@ -128,6 +128,29 @@ export interface ShowcaseProject {
   modalContent?: ProjectModalContent;
 }
 
+export interface BlogLink {
+  text: string;
+  url: string;
+}
+
+export interface BlogPost {
+  /** URL slug: `/blog/<id>/`. Stable, so it lives in data.json. */
+  id: string;
+  title: string;
+  /** Publication date as `YYYY-MM-DD`. */
+  date: string;
+  /**
+   * The post's opening prose, one string per paragraph. The first paragraph
+   * doubles as the card blurb on the index, and the joined text as the meta
+   * description, so the first sentence has to stand on its own.
+   */
+  intro: string[];
+  tags?: string[];
+  readingMinutes?: number;
+  /** Where the full piece is published (Dev.to, Medium). */
+  links?: BlogLink[];
+}
+
 export interface TimelineEntry {
   category: string;
   order: number;
@@ -145,6 +168,7 @@ export interface SiteData {
   social: SocialLink[];
   navigation: NavigationItem[];
   showcase: ShowcaseProject[];
+  blog: BlogPost[];
   timeline: TimelineEntry[];
   skills: SkillGroups;
 }
@@ -277,7 +301,8 @@ export interface BreadcrumbListSchema {
   itemListElement: BreadcrumbItemSchema[];
 }
 
-export interface ProjectCreatorSchema {
+/** Minimal `Person` reference embedded in a page-level entity. */
+export interface PersonStubSchema {
   '@type': 'Person';
   '@id': string;
   name: string;
@@ -295,13 +320,65 @@ export interface ProjectEntitySchema {
   applicationCategory?: string;
   operatingSystem?: string;
   dateModified: string;
-  creator: ProjectCreatorSchema;
+  creator: PersonStubSchema;
 }
 
-export interface ProjectPageSchema {
+/**
+ * JSON-LD for a generated page: breadcrumbs plus the single entity the page
+ * is about. Shared by the project pages and the blog pages.
+ */
+export interface PageGraphSchema<Entity> {
   '@context': string;
-  '@graph': [BreadcrumbListSchema, ProjectEntitySchema];
+  '@graph': [BreadcrumbListSchema, Entity];
 }
+
+export type ProjectPageSchema = PageGraphSchema<ProjectEntitySchema>;
+
+export interface BlogPostingSchema {
+  '@type': 'BlogPosting';
+  '@id': string;
+  headline: string;
+  description: string;
+  url: string;
+  mainEntityOfPage: string;
+  datePublished: string;
+  dateModified: string;
+  keywords?: string[];
+  /** The syndicated copies of this post, declared as the same work. */
+  sameAs?: string[];
+  author: PersonStubSchema;
+  isPartOf: JsonLdRef;
+}
+
+export interface BlogPostListItemSchema {
+  '@type': 'BlogPosting';
+  headline: string;
+  description: string;
+  url: string;
+  mainEntityOfPage: string;
+  datePublished: string;
+  keywords?: string[];
+  author: JsonLdRef;
+}
+
+export interface BlogSchema {
+  '@type': 'Blog';
+  '@id': string;
+  name: string;
+  description: string;
+  url: string;
+  author: JsonLdRef;
+  blogPost: BlogPostListItemSchema[];
+}
+
+/** The `Blog` as a standalone JSON-LD document in the home page head. */
+export interface BlogDocumentSchema extends BlogSchema {
+  '@context': string;
+}
+
+export type BlogPostPageSchema = PageGraphSchema<BlogPostingSchema>;
+
+export type BlogIndexPageSchema = PageGraphSchema<BlogSchema>;
 
 /* ------------------------------------------------------------------ *
  * Head tags

@@ -73,6 +73,46 @@
     border: 0;
   }
 
+  /* The reading window: a post's own page shown over the home page. Sized
+     for the article's measure and its margins, not for a workspace — the CV
+     above wants the screen, prose wants a column. */
+  .modal-container.reader-modal {
+    width: min(96vw, 820px);
+    height: 92svh;
+    max-height: 92svh;
+  }
+
+  /* The article's own blocks indent by `--doc-pad`, which is how the
+     standalone pages give prose its margin. Setting it here is the whole of
+     what the window has to do to lay the page out. */
+  .reader-modal .modal-content {
+    --doc-pad: var(--s-5);
+    padding: var(--s-6) 0 var(--s-8);
+  }
+
+  /* A window title bar rather than a heading: the article's own title is
+     directly below it, so this stays at chrome scale and never wraps. */
+  .reader-modal .modal-title {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .reader-pending {
+    padding: var(--s-6) var(--doc-pad);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+  }
+
   .modal-overlay.active .modal-container {
     translate: 0 0;
   }

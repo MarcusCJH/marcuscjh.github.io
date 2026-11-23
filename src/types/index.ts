@@ -164,6 +164,15 @@ export interface SEOConfig {
   alternateUrls?: AlternateUrl[];
 }
 
+/**
+ * Anything the dialog can show. Timeline entries and projects carry their
+ * own `modalContent`; a post is shown its own page instead, fetched by the
+ * reading window, so it needs no shape here.
+ */
+export interface ModalSource {
+  modalContent?: ModalContent;
+}
+
 export interface PortfolioData {
   config: Config;
   seo?: SEOConfig;

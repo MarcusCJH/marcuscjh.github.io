@@ -218,7 +218,11 @@ function renderLinks(links: { text: string; url: string }[]): SafeHtml {
   const items = links.map(link => {
     const isLive =
       link.text.toLowerCase().includes('live') || link.text.toLowerCase().includes('view');
-    return markup`<a href="${link.url}" target="_blank" rel="noopener noreferrer" class="modal-link">${unsafeHtml(
+    // A link to this site's own blog post stays in the tab; only somewhere
+    // else gets a new one.
+    const external = /^https?:\/\//i.test(link.url);
+    const target = external ? ' target="_blank" rel="noopener noreferrer"' : '';
+    return markup`<a href="${link.url}"${unsafeHtml(target)} class="modal-link">${unsafeHtml(
       icon(isLive ? 'external-link-alt' : 'code')
     )}<span>${link.text}</span></a>`;
   });
