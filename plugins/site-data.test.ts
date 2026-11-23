@@ -1,7 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DATA_PATH, dataModifiedDate, dataModifiedIso, loadSiteData } from './site-data.ts';
+import {
+  BLOG_CONTENT_DIR,
+  DATA_PATH,
+  dataModifiedDate,
+  dataModifiedIso,
+  loadPostBody,
+  loadSiteData,
+} from './site-data.ts';
 
 describe('site-data', () => {
   it('points at the real public/data.json', () => {
@@ -15,6 +22,28 @@ describe('site-data', () => {
     expect(Array.isArray(data.showcase)).toBe(true);
     expect(data.showcase.length).toBeGreaterThan(0);
     expect(data.showcase.every(project => project.id.length > 0)).toBe(true);
+  });
+
+  it('keeps the generated blog out of the hand-written file', () => {
+    const raw = JSON.parse(fs.readFileSync(DATA_PATH, 'utf-8')) as Record<string, unknown>;
+
+    // data.json is the author's; nothing generated is written into it, and the
+    // browser downloads it on every visit.
+    expect(raw.blog).toBeUndefined();
+  });
+
+  it('joins the generated post list on, so one SiteData reaches every generator', () => {
+    const index = path.join(BLOG_CONTENT_DIR, 'index.json');
+    expect(fs.existsSync(index)).toBe(true);
+
+    const data = loadSiteData();
+    expect(data.blog).toEqual(JSON.parse(fs.readFileSync(index, 'utf-8')));
+    expect(data.blog?.length).toBeGreaterThan(0);
+
+    // Every listed post has the body the page is built from.
+    for (const post of data.blog ?? []) {
+      expect(loadPostBody(post.id).length).toBeGreaterThan(0);
+    }
   });
 
   it('re-reads the file on every call', () => {

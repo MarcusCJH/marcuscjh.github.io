@@ -1,7 +1,10 @@
-import { escapeHtml, safeJsonLd } from '../lib/escape.ts';
+import { escapeHtml } from '../lib/escape.ts';
+import { renderStandalonePage } from './page-shell.ts';
 import { truncateDescription } from '../lib/text.ts';
-import { absoluteUrl, normalizeBaseUrl, rootAssetPath } from '../lib/urls.ts';
-import { isCreativeWork } from './schema.ts';
+import { absoluteUrl, rootAssetPath } from '../lib/urls.ts';
+import { projectPath, projectUrl, siteContext } from '../lib/site.ts';
+import { breadcrumbList, personStub, projectSchemaType, softwareFields } from './schema.ts';
+import { counter, linkList, paginationNav, pillList } from './parts.ts';
 import type {
   ProjectEntitySchema,
   ProjectPageSchema,
@@ -23,7 +26,7 @@ export interface ProjectPageOptions {
   dataModifiedIso: string;
 }
 
-interface ProjectSchemaOptions {
+interface ProjectPageSchemaInput {
   project: ShowcaseProject;
   authorName: string;
   baseUrl: string;
@@ -36,7 +39,7 @@ interface ProjectSchemaOptions {
 }
 
 /** JSON-LD `@graph` (breadcrumbs + the project entity) for one project page. */
-export function buildProjectPageSchema(options: ProjectSchemaOptions): ProjectPageSchema {
+export function buildProjectPageSchema(options: ProjectPageSchemaInput): ProjectPageSchema {
   const { project, authorName, baseUrl, canonicalUrl, schemaType } = options;
   const entity: ProjectEntitySchema = {
     '@type': schemaType,
@@ -47,37 +50,18 @@ export function buildProjectPageSchema(options: ProjectSchemaOptions): ProjectPa
     mainEntityOfPage: canonicalUrl,
     ...(options.imageUrl ? { image: options.imageUrl } : {}),
     ...(project.technologies?.length ? { keywords: project.technologies } : {}),
-    ...(schemaType === 'SoftwareApplication'
-      ? { applicationCategory: 'WebApplication', operatingSystem: 'Web' }
-      : {}),
+    ...softwareFields(project.id),
     dateModified: options.dataModifiedIso,
-    creator: {
-      '@type': 'Person',
-      '@id': `${baseUrl}/#person`,
-      name: authorName,
-    },
+    creator: personStub(baseUrl, authorName),
   };
 
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: `${authorName} portfolio`,
-            item: `${baseUrl}/`,
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: project.title,
-            item: canonicalUrl,
-          },
-        ],
-      },
+      breadcrumbList([
+        { name: `${authorName} portfolio`, item: `${baseUrl}/` },
+        { name: project.title, item: canonicalUrl },
+      ]),
       entity,
     ],
   };
@@ -86,49 +70,20 @@ export function buildProjectPageSchema(options: ProjectSchemaOptions): ProjectPa
 /** Render the standalone, prerendered case-study page for one project. */
 export function renderProjectPage(options: ProjectPageOptions): string {
   const { data, project, projectIndex, cssHref, dataModifiedIso } = options;
-  const { config, seo, showcase } = data;
-  const authorName = config.real_name || config.name;
-  const baseUrl = normalizeBaseUrl(seo.defaults?.url || config.website || '');
-  const canonicalUrl = `${baseUrl}/projects/${encodeURIComponent(project.id)}/`;
+  const { showcase, config } = data;
+  const site = siteContext(data);
+  const canonicalUrl = projectUrl(site.baseUrl, project.id);
   const fullTitle = project.modalContent?.title || project.title;
-  const description = project.modalContent?.description || `${project.title} by ${authorName}.`;
-  const metaDescription = truncateDescription(description);
+  const description =
+    project.modalContent?.description || `${project.title} by ${site.authorName}.`;
   const imagePath = project.modalContent?.image || project.backgroundImage || '';
-  const imageUrl = imagePath ? absoluteUrl(imagePath, baseUrl) : seo.defaults?.image || '';
+  const imageUrl = imagePath ? absoluteUrl(imagePath, site.baseUrl) : site.socialImage;
   const modifiedDate = dataModifiedIso.split('T')[0];
-  const schemaType: ProjectSchemaType = isCreativeWork(project.id)
-    ? 'CreativeWork'
-    : 'SoftwareApplication';
-  const projectSchema = buildProjectPageSchema({
-    project,
-    authorName,
-    baseUrl,
-    canonicalUrl,
-    fullTitle,
-    description,
-    imageUrl,
-    schemaType,
-    dataModifiedIso,
-  });
 
   const subtitle =
     fullTitle !== project.title
       ? `<p class="case-study-subtitle">${escapeHtml(fullTitle)}</p>`
       : '';
-  const technologyMarkup = project.technologies?.length
-    ? `<ul class="case-study-tech" aria-label="Technologies used">${project.technologies
-        .map(technology => `<li>${escapeHtml(technology)}</li>`)
-        .join('')}</ul>`
-    : '';
-  const linksMarkup = project.modalContent?.links?.length
-    ? project.modalContent.links
-        .map(link => {
-          const isExternal = /^https?:\/\//i.test(link.url) && !link.url.startsWith(baseUrl);
-          const externalAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
-          return `<a class="case-study-link" href="${escapeHtml(link.url)}"${externalAttrs}><span>${escapeHtml(project.title)}: ${escapeHtml(link.text)}</span><span aria-hidden="true">${isExternal ? 'External' : 'Open'}</span></a>`;
-        })
-        .join('')
-    : '<p class="case-study-link-note">This project does not currently have a public link.</p>';
   const mediaMarkup = imagePath
     ? `<figure class="case-study-figure">
         <img src="${escapeHtml(rootAssetPath(imagePath))}" alt="${escapeHtml(project.title)} project interface" decoding="async" fetchpriority="high">
@@ -145,53 +100,50 @@ export function renderProjectPage(options: ProjectPageOptions): string {
     : '';
   // `projectIndex` is `project`'s own position in `showcase`, so both
   // wrap-around indexes are in range; with a single project they are it.
-  const previous = showcase[(projectIndex - 1 + showcase.length) % showcase.length] ?? project;
-  const next = showcase[(projectIndex + 1) % showcase.length] ?? project;
+  const neighbours = [
+    { label: 'Previous project', at: projectIndex - 1 + showcase.length },
+    { label: 'Next project', at: projectIndex + 1 },
+  ].map(({ label, at }) => {
+    const target = showcase[at % showcase.length] ?? project;
+    return { href: projectPath(target.id), label, title: target.title };
+  });
 
-  return `<!doctype html>
-<html lang="en-SG">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${escapeHtml(project.title)} | ${escapeHtml(authorName)} Project</title>
-    <meta name="description" content="${escapeHtml(metaDescription)}">
-    <meta name="author" content="${escapeHtml(authorName)}">
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-    <meta name="theme-color" content="${escapeHtml(seo.meta?.themeColor || '#c6f24e')}">
-    <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@300..700&display=swap">
-    <link rel="stylesheet" href="${escapeHtml(cssHref)}">
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
-    <meta property="og:title" content="${escapeHtml(`${project.title} | ${authorName} Project`)}">
-    <meta property="og:description" content="${escapeHtml(metaDescription)}">
-    <meta property="og:site_name" content="${escapeHtml(authorName)} | Portfolio">
-    <meta property="og:locale" content="en_SG">
-    ${imageUrl ? `<meta property="og:image" content="${escapeHtml(imageUrl)}"><meta property="og:image:alt" content="${escapeHtml(project.title)} project preview">` : ''}
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="${escapeHtml(`${project.title} | ${authorName} Project`)}">
-    <meta name="twitter:description" content="${escapeHtml(metaDescription)}">
-    ${imageUrl ? `<meta name="twitter:image" content="${escapeHtml(imageUrl)}"><meta name="twitter:image:alt" content="${escapeHtml(project.title)} project preview">` : ''}
-    <script type="application/ld+json">${safeJsonLd(projectSchema)}</script>
-  </head>
-  <body class="case-study-page">
-    <div class="field" aria-hidden="true"></div>
-    <a class="skip-link" href="#main">Skip to project</a>
-    <header class="case-study-nav">
-      <a class="case-study-brand" href="/" aria-label="${escapeHtml(authorName)} portfolio home"><span aria-hidden="true"></span>${escapeHtml(config.name)}</a>
-      <a class="case-study-back" href="/#showcase-section">All projects</a>
-    </header>
-    <main id="main" class="case-study-main">
-      <article>
+  return renderStandalonePage({
+    ...site,
+    bodyClass: 'case-study-page',
+    pageTitle: `${project.title} | ${site.authorName} Project`,
+    description: truncateDescription(description),
+    canonicalUrl,
+    ogType: 'article',
+    cssHref,
+    imageUrl,
+    imageAlt: `${project.title} project preview`,
+    jsonLd: buildProjectPageSchema({
+      project,
+      authorName: site.authorName,
+      baseUrl: site.baseUrl,
+      canonicalUrl,
+      fullTitle,
+      description,
+      imageUrl,
+      schemaType: projectSchemaType(project.id),
+      dataModifiedIso,
+    }),
+    skipLinkText: 'Skip to project',
+    brandLabel: `${site.authorName} portfolio home`,
+    backHref: '/#showcase-section',
+    backText: 'All projects',
+    main: `<article>
         <header class="case-study-hero shell">
-          <p class="case-study-eyebrow">Project case study <span>${String(projectIndex + 1).padStart(2, '0')} / ${String(showcase.length).padStart(2, '0')}</span></p>
+          <p class="case-study-eyebrow">Project case study <span>${counter(projectIndex, showcase.length)}</span></p>
           <h1>${escapeHtml(project.title)}</h1>
           ${subtitle}
           <p class="case-study-lead">${escapeHtml(description)}</p>
-          ${technologyMarkup}
+          ${pillList({
+            items: project.technologies ?? [],
+            className: 'case-study-tech',
+            label: 'Technologies used',
+          })}
           <p class="case-study-updated">Updated <time datetime="${modifiedDate}">${modifiedDate}</time></p>
         </header>
         <div class="case-study-media shell">
@@ -201,21 +153,25 @@ export function renderProjectPage(options: ProjectPageOptions): string {
         <section class="case-study-details shell" aria-labelledby="project-links-title">
           <div>
             <p class="case-study-label">Built by</p>
-            <p>${escapeHtml(authorName)}</p>
+            <p>${escapeHtml(site.authorName)}</p>
             <p class="case-study-role">${escapeHtml(config.title)}</p>
           </div>
           <div>
             <h2 id="project-links-title">Explore the project</h2>
-            <div class="case-study-links">${linksMarkup}</div>
+            <div class="case-study-links">${linkList({
+              links: project.modalContent?.links ?? [],
+              className: 'case-study-link',
+              baseUrl: site.baseUrl,
+              prefix: project.title,
+              empty: 'This project does not currently have a public link.',
+            })}</div>
           </div>
         </section>
-        <nav class="case-study-pagination shell" aria-label="Adjacent projects">
-          <a href="/projects/${encodeURIComponent(previous.id)}/"><span>Previous project</span><strong>${escapeHtml(previous.title)}</strong></a>
-          <a href="/projects/${encodeURIComponent(next.id)}/"><span>Next project</span><strong>${escapeHtml(next.title)}</strong></a>
-        </nav>
-      </article>
-    </main>
-    <footer class="case-study-footer shell"><span>${escapeHtml(authorName)}</span><a href="mailto:${escapeHtml(config.email || '')}">${escapeHtml(config.email || '')}</a></footer>
-  </body>
-</html>`;
+        ${paginationNav({
+          className: 'case-study-pagination',
+          label: 'Adjacent projects',
+          links: neighbours,
+        })}
+      </article>`,
+  });
 }

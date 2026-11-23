@@ -3,6 +3,7 @@ import {
   buildProfilePageSchema,
   buildProjectsSchema,
   buildWebsiteSchema,
+  buildBlogDocumentSchema,
 } from './schema.ts';
 import type { HeadTag, SiteData } from '../types.ts';
 
@@ -117,6 +118,7 @@ export function buildHeadTags(data: SiteData, dataModifiedIso: string): HeadTag[
     ],
     ['person', buildPersonSchema(data)],
     ['projects', buildProjectsSchema(data)],
+    ['blog', buildBlogDocumentSchema(data)],
   ];
   for (const [schemaName, schema] of schemas) {
     tags.push({

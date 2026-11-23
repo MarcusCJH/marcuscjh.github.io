@@ -4,3 +4,4 @@ export { projectPagesPlugin } from './project-pages.ts';
 export { seoHeadPlugin } from './seo-head.ts';
 export { sitemapPlugin } from './sitemap.ts';
 export { webManifestPlugin } from './web-manifest.ts';
+export { blogPagesPlugin } from './blog-pages.ts';

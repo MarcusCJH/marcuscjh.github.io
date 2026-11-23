@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-SG">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,7 +16,9 @@
                                 'unsafe-inline' for the <noscript> <style> and
                                 inline style="" attributes rendered by main.ts
         font-src                Google Fonts font files
-        img-src 'self' data:    images from public/ and the CSS noise data: URI
+        img-src                 images from public/, the CSS noise data: URI, and
+                                the blog article images, which stay on Medium's
+                                CDN rather than costing ~40MB in the repository
         media-src               the hosted DataV demo video
         frame-src               the resume page embedded in the modal
         connect-src 'self'      fetch of ./data.json
@@ -28,7 +30,7 @@
     -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' https://alicloud-common.oss-ap-southeast-1.aliyuncs.com; frame-src https://www.marcuscjh.com https://marcuscjh.com; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://cdn-images-1.medium.com; media-src 'self' https://alicloud-common.oss-ap-southeast-1.aliyuncs.com; frame-src https://www.marcuscjh.com https://marcuscjh.com; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
 
     <!-- Favicon & App Icons -->
@@ -160,6 +162,14 @@
           <div class="showcase-grid" id="showcase-grid">
             <!-- Projects are loaded from data.json -->
           </div>
+        </section>
+        <section class="content-section shell" id="blog-section">
+          <header class="section-header">
+            <h2 class="section-title">blog</h2>
+          </header>
+          <ol class="blog-feed" id="blog-grid">
+            <!-- Posts are loaded from data.json -->
+          </ol>
         </section>
       </main>
 

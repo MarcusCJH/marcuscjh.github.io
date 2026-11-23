@@ -14,10 +14,22 @@ describe('buildSitemap', () => {
     expect(xml.trimEnd().endsWith('</urlset>')).toBe(true);
   });
 
-  it('emits the home page plus one entry per showcase project', () => {
+  it('emits the home page, each project, the blog index and each post', () => {
     const data = createSiteData();
-    expect(xml.match(/<url>/g)).toHaveLength(data.showcase.length + 1);
-    expect(xml.match(/<lastmod>2026-11-08<\/lastmod>/g)).toHaveLength(data.showcase.length + 1);
+    const pages = data.showcase.length + data.blog.length + 2;
+    expect(xml.match(/<url>/g)).toHaveLength(pages);
+    expect(xml).toContain('<loc>https://example.com/blog/</loc>');
+    expect(xml).toContain('<loc>https://example.com/blog/first-post/</loc>');
+  });
+
+  it('dates posts by publication and every other page by the build', () => {
+    const data = createSiteData();
+    // Home page + projects + blog index. A post’s content does not
+    // change when data.json does, so it keeps its own date instead.
+    const built = xml.match(/<lastmod>2026-11-08<\/lastmod>/g);
+    expect(built).toHaveLength(data.showcase.length + 2);
+    expect(xml).toContain('<lastmod>2026-05-21</lastmod>');
+    expect(xml).toContain('<lastmod>2024-01-02</lastmod>');
   });
 
   it('normalises the base url so locations never double up slashes', () => {

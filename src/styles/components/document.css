@@ -1,0 +1,702 @@
+@layer components {
+  /* -- standalone documents ------------------------------------------------ */
+  /* The project case studies and the blog pages. These are prerendered
+     pages that link this same stylesheet but are not the home page: they have
+     no bands, no snap points and no sections, so they get their own chrome
+     and their own measure.
+
+     The page gutter is local. `--gutter` is 0 site-wide because the home page
+     is built from full-bleed grids and rules that are supposed to touch both
+     screen edges; prose is not, and a paragraph starting at x=0 is unreadable.
+     Every block below indents by this instead. */
+  /* On the home page the post list is a band like any other and runs edge
+     to edge, so the inset is zero there; the standalone documents set their
+     own, because prose starting at x=0 is unreadable. */
+  :root {
+    --doc-pad: var(--s-4);
+    --doc-measure: 68ch;
+  }
+
+  .case-study-page,
+  .blog-page,
+  .blog-index-page {
+    --doc-pad: clamp(var(--s-4), 5vw, var(--s-9));
+  }
+
+  /* -- chrome -------------------------------------------------------------- */
+  .doc-nav {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    min-height: var(--nav-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-inline: var(--doc-pad);
+    background: color-mix(in oklab, var(--ink-900) 90%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .doc-brand,
+  .doc-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    transition: color var(--dur-1) var(--ease-out);
+  }
+
+  .doc-brand {
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  /* The empty span the shell emits before the wordmark, matching .brand-mark
+     on the home page so the two bars read as the same site. */
+  .doc-brand > span {
+    width: 9px;
+    height: 9px;
+    background: var(--acid);
+    flex: none;
+  }
+
+  .doc-back {
+    color: var(--fg-muted);
+  }
+
+  .doc-back::before {
+    content: '←';
+    color: var(--acid);
+  }
+
+  .doc-back:hover {
+    color: var(--fg);
+  }
+
+  .doc-main {
+    display: block;
+    padding-block: var(--s-7) var(--s-9);
+  }
+
+  .doc-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding: var(--s-5) var(--doc-pad);
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+  }
+
+  .doc-footer a:hover {
+    color: var(--acid);
+  }
+
+  /* -- shared document furniture ------------------------------------------- */
+  /* Both page types share a hero, a mono eyebrow with a counter, a tag row
+     and a prev/next pair, so those rules are written once here. */
+  .case-study-hero,
+  .blog-hero,
+  .blog-index-hero,
+  .case-study-media,
+  .case-study-details,
+  .blog-body,
+  .blog-links,
+  .blog-list,
+  .case-study-pagination,
+  .blog-pagination {
+    padding-inline: var(--doc-pad);
+  }
+
+  .case-study-hero,
+  .blog-hero,
+  .blog-index-hero {
+    padding-bottom: var(--s-6);
+    border-bottom: 1px solid var(--line-strong);
+    margin-bottom: var(--s-7);
+  }
+
+  .case-study-eyebrow,
+  .blog-eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+    margin-bottom: var(--s-4);
+  }
+
+  .case-study-eyebrow span,
+  .blog-eyebrow span {
+    color: var(--acid);
+  }
+
+  .case-study-hero h1,
+  .blog-hero h1,
+  .blog-index-hero h1 {
+    font-size: var(--step-4);
+    max-width: 28ch;
+  }
+
+  .case-study-subtitle,
+  .blog-meta,
+  .case-study-updated,
+  .blog-card-meta {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--fg-muted);
+    margin-top: var(--s-3);
+  }
+
+  .case-study-lead,
+  .blog-index-lead {
+    max-width: var(--doc-measure);
+    margin-top: var(--s-5);
+    font-size: var(--step-1);
+    color: var(--fg-muted);
+  }
+
+  /* Tags and the technology list are the same object with two names. */
+  .blog-meta time,
+  .blog-card-meta time,
+  .blog-reading {
+    white-space: nowrap;
+  }
+
+  .case-study-tech,
+  .blog-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-top: var(--s-5);
+  }
+
+  .case-study-tech li,
+  .blog-tags li {
+    padding: var(--s-1) var(--s-3);
+    border: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.06em;
+    color: var(--fg-muted);
+  }
+
+  .case-study-pagination,
+  .blog-pagination {
+    display: grid;
+    gap: var(--s-4);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: var(--s-8);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .case-study-pagination a,
+  .blog-pagination a {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    transition:
+      border-color var(--dur-1) var(--ease-out),
+      background-color var(--dur-1) var(--ease-out);
+  }
+
+  .case-study-pagination a:last-child:not(:only-child),
+  .blog-pagination a:last-child:not(:only-child) {
+    text-align: right;
+  }
+
+  .case-study-pagination a:hover,
+  .blog-pagination a:hover {
+    border-color: var(--line-strong);
+    background: var(--acid-wash);
+  }
+
+  .case-study-pagination span,
+  .blog-pagination span {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+  }
+
+  .case-study-pagination strong,
+  .blog-pagination strong {
+    font-weight: 600;
+    font-stretch: 88%;
+  }
+
+  /* An outbound link, on either page type. */
+  .case-study-link,
+  .blog-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    transition:
+      border-color var(--dur-1) var(--ease-out),
+      background-color var(--dur-1) var(--ease-out);
+  }
+
+  .case-study-link:hover,
+  .blog-link:hover {
+    border-color: var(--acid-dim);
+    background: var(--acid-wash);
+  }
+
+  .case-study-link span:last-child,
+  .blog-link span:last-child {
+    font-size: var(--step--2);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+  }
+
+  .case-study-link-note,
+  .blog-link-note {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--fg-faint);
+  }
+
+  /* -- case study ---------------------------------------------------------- */
+  .case-study-figure figcaption,
+  .case-study-media {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--fg-faint);
+  }
+
+  .case-study-figure img,
+  .case-study-video {
+    width: 100%;
+    border: 1px solid var(--line);
+  }
+
+  .case-study-figure figcaption {
+    margin-top: var(--s-3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .case-study-video-wrap {
+    margin-top: var(--s-5);
+  }
+
+  .case-study-details {
+    display: grid;
+    gap: var(--s-7);
+    margin-top: var(--s-8);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  .case-study-label {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+    margin-bottom: var(--s-2);
+  }
+
+  .case-study-role {
+    color: var(--fg-muted);
+  }
+
+  .case-study-details h2 {
+    font-size: var(--step-2);
+    margin-bottom: var(--s-4);
+  }
+
+  .case-study-links {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  /* -- blog band (home page) --------------------------------------------- */
+  /* A ruled index read across the room. The titles are the only content this
+     band has, so they are what occupies it — set at the display register the
+     design direction reserves for condensed Archivo and, until now, spent
+     only on the hero name. The rows are not stretched (an index with 90px of
+     air between its lines stops reading as a list); the type is the height.
+
+     What used to hold the band in the top-left corner of a wide screen was
+     not the grid but `max-width: var(--doc-measure)` on the title — 68ch at
+     19px is a 499px box, whatever the viewport. */
+  .blog-feed {
+    display: grid;
+    /* The band's slack stays below the list, the way the project grid holds
+       its height. Without this the section's `1fr` body row stretches the
+       list and leaves ~80px of air under every rule. */
+    align-self: start;
+    counter-reset: post;
+    border-top: 1px solid var(--line);
+    /* Fluid like the hero name rather than stepped, and capped so a long
+       title stays on one line at every mainstream width. */
+    --blog-title: clamp(1.0625rem, 2.5vw, 4.5rem);
+  }
+
+  .blog-row {
+    counter-increment: post;
+    display: grid;
+    row-gap: var(--s-2);
+    padding-block: var(--s-4);
+    border-bottom: 1px solid var(--line);
+    /* The containing block for the title link's hit area, below. */
+    position: relative;
+    transition: border-color var(--dur-2) var(--ease-out);
+  }
+
+  .blog-row-date {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+
+  /* The ordinal is a position in a list the reader can see, so it is said in
+     pixels and not to a screen reader: `/ ''` is the alternative text, and an
+     engine too old to parse it simply keeps announcing the digits. */
+  .blog-row-date::before {
+    content: counter(post, decimal-leading-zero) ' · ' / '';
+    color: var(--acid);
+  }
+
+  /* -- the record, shared by both surfaces -------------------------------
+     A row of the band and a card of the index are the same object read at
+     two distances, so they are written once and differ only in the ceiling
+     each list sets on `--blog-title`. */
+
+  .blog-row-title,
+  .blog-card-title {
+    font-size: var(--blog-title);
+    /* The display register the direction reserves for condensed Archivo.
+       The `h1-h4` default (600/88%/1.04) is the body register; at these
+       sizes it reads as a large heading rather than as an index. */
+    font-stretch: 84%;
+    font-weight: 620;
+    line-height: 1.02;
+  }
+
+  .blog-row-title a,
+  .blog-card-title a {
+    transition: color var(--dur-1) var(--ease-out);
+  }
+
+  /* The whole record is the link. Not a `role="button"` wrapped around one:
+     that took two tab stops per post and, because a button's children are
+     presentational, dropped every title out of the heading list. As a
+     stretched link the row keeps one tab stop, one accessible name, middle
+     click, new tab and the status-bar URL — and the index page needs no
+     script at all for it. The row's own text stops being selectable. */
+  .blog-row-title a::after,
+  .blog-card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  /* No surface in this palette can mark a state: `--ink-800` on the page is
+     1.06:1, below anything the eye resolves. The rule the record already
+     owns can — acid on the hairline is 15.4:1, and the decoration here was
+     always the grid. */
+  .blog-row:hover,
+  .blog-row:has(a:focus-visible),
+  .blog-card:hover,
+  .blog-card:has(a:focus-visible) {
+    border-bottom-color: var(--acid);
+  }
+
+  .blog-row:hover .blog-row-title a,
+  .blog-card:hover .blog-card-title a {
+    color: var(--acid);
+  }
+
+  /* Two columns, the left one fixed: the date stacks beside the title
+     instead of being flung to the far edge. `11rem` is what the longest
+     rendered date needs; it is also one of the field's twelve columns once
+     the viewport passes 2112px, and below that it is wider than the rule it
+     sits near rather than on it. */
+  @media (min-width: 48rem) {
+    .blog-row {
+      grid-template-columns: max(11rem, calc(100% / 12)) minmax(0, 1fr);
+      row-gap: 0;
+      padding-block: var(--s-5);
+      align-items: start;
+      align-content: start;
+    }
+
+    .blog-row-date {
+      padding-right: var(--s-5);
+    }
+  }
+
+  /* On a tall screen the type answers to the height as well as the width,
+     exactly as the hero name does. */
+  @media (orientation: portrait) and (min-height: 900px) {
+    .blog-feed {
+      --blog-title: clamp(1.0625rem, max(2.5vw, 2.8vh), 5.5rem);
+    }
+  }
+
+  /* The archive link ends the index instead of floating at the far top-right
+     of the section header, 2700px from the list it describes. */
+  .blog-feed-end {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .blog-feed-end a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75ch;
+    padding-block: var(--s-5);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    transition: color var(--dur-1) var(--ease-out);
+  }
+
+  .blog-feed-end a::after {
+    content: '→';
+    color: var(--acid);
+  }
+
+  .blog-feed-end a:hover {
+    color: var(--acid);
+  }
+
+  /* Five lines cannot fill a 2560px-tall portrait monitor, where this band
+     was 13% full — twice as empty as the ultrawide. The cap `--screen-min`
+     already applies in landscape is right for this band in portrait too, so
+     the last screen holds a dense index and the footer instead of one void. */
+  @media (orientation: portrait) {
+    #blog-section {
+      min-height: min(100svh, 1500px);
+    }
+  }
+
+  /* -- blog index ------------------------------------------------------- */
+  /* The same ruled index as the band, complete and read at a desk rather
+     than across a room. It is the band's destination, so it must not be the
+     weaker surface: titles here were capped at `34ch` — the very defect the
+     band was fixed for, at half the measure — which left the whole archive
+     in the left quarter of a wide screen at a third of the band's size. */
+  .blog-list {
+    display: grid;
+    /* The space belongs to the record, so the rule it draws is its own. */
+    gap: 0;
+    border-top: 1px solid var(--line);
+    /* Lower ceiling than the band: seven of these are stacked, and the page
+       heading above them is `--step-4`. No cap on the width. */
+    --blog-title: clamp(var(--step-2), 2vw, 2.75rem);
+  }
+
+  .blog-card {
+    display: grid;
+    row-gap: var(--s-3);
+    padding-block: var(--s-6);
+    border-bottom: 1px solid var(--line);
+    /* Containing block for the title link's hit area. */
+    position: relative;
+  }
+
+  @media (min-width: 48rem) {
+    .blog-card {
+      grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+      column-gap: var(--s-6);
+      row-gap: var(--s-4);
+      align-items: start;
+    }
+
+    .blog-card-meta {
+      grid-area: 1 / 1 / span 2 / 2;
+    }
+
+    .blog-card-title {
+      grid-area: 1 / 2;
+    }
+
+    .blog-card .blog-tags {
+      grid-area: 2 / 2;
+      margin-top: 0;
+    }
+  }
+
+  /* -- post ---------------------------------------------------------------- */
+  /* The body is the article itself, written by the sync from the Medium feed.
+     Element selectors rather than classes: it is authored prose, not markup
+     this project generates, and it arrives with no classes of its own. */
+  .blog-body {
+    max-width: calc(var(--doc-measure) + var(--doc-pad) * 2);
+    /* `shell` centres a block once it has a max-width. Prose lines up with
+       the heading above it instead, like every other block on the page. */
+    margin-inline: 0;
+    font-size: var(--step-1);
+  }
+
+  .blog-body > * + * {
+    margin-top: var(--s-5);
+  }
+
+  .blog-body h2,
+  .blog-body h3 {
+    margin-top: var(--s-8);
+    font-size: var(--step-2);
+  }
+
+  .blog-body h3 {
+    font-size: var(--step-1);
+    letter-spacing: -0.02em;
+  }
+
+  /* The reset clears list markers site-wide; prose needs them back. */
+  .blog-body ul,
+  .blog-body ol {
+    padding-left: 1.4em;
+  }
+
+  .blog-body li {
+    list-style: revert;
+  }
+
+  .blog-body li::marker {
+    color: var(--fg-faint);
+  }
+
+  .blog-body li + li {
+    margin-top: var(--s-2);
+  }
+
+  /* So is link underlining — in prose the colour alone is not enough. */
+  .blog-body a {
+    color: var(--acid);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  .blog-body blockquote {
+    padding-left: var(--s-5);
+    border-left: 2px solid var(--acid-dim);
+    color: var(--fg-muted);
+  }
+
+  .blog-body code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    padding: 0.1em 0.35em;
+    background: var(--ink-800);
+    border: 1px solid var(--line);
+  }
+
+  .blog-body pre {
+    padding: var(--s-4);
+    background: var(--ink-850);
+    border: 1px solid var(--line);
+    overflow-x: auto;
+    font-size: var(--step--1);
+    line-height: 1.55;
+  }
+
+  .blog-body pre code {
+    padding: 0;
+    background: none;
+    border: 0;
+    font-size: inherit;
+  }
+
+  /* Images keep their own size, capped at the measure by the reset's
+     `max-width: 100%`. Their real dimensions are unknown — Medium's CDN will
+     not serve their headers to the sync — so nothing here can reserve the
+     exact box, and forcing a fixed ratio shrank portrait shots into a letterbox.
+     The cost is some layout shift as lazy images arrive mid-article. */
+  .blog-body figure {
+    margin-block: var(--s-6);
+  }
+
+  .blog-body img {
+    border: 1px solid var(--line);
+    background: var(--ink-850);
+  }
+
+  .blog-body figcaption {
+    margin-top: var(--s-3);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.06em;
+    color: var(--fg-faint);
+  }
+
+  .blog-body table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+  }
+
+  .blog-body :is(th, td) {
+    padding: var(--s-2) var(--s-3);
+    border: 1px solid var(--line);
+    text-align: left;
+  }
+
+  .blog-links {
+    margin-top: var(--s-8);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .blog-links h2 {
+    font-size: var(--step-2);
+    margin-bottom: var(--s-4);
+  }
+
+  .blog-link-list {
+    display: grid;
+    gap: var(--s-3);
+    max-width: var(--doc-measure);
+  }
+
+  /* -- narrow -------------------------------------------------------------- */
+  @media (max-width: 699px) {
+    .case-study-details,
+    .case-study-pagination,
+    .blog-pagination {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .case-study-pagination a:last-child,
+    .blog-pagination a:last-child {
+      text-align: left;
+    }
+
+    .blog-pagination {
+      grid-auto-flow: row;
+    }
+
+    .doc-nav {
+      font-size: var(--step--2);
+    }
+  }
+}

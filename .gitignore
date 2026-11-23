@@ -9,6 +9,8 @@ coverage/
 *.lcov
 
 # Tool caches
+__pycache__/
+*.py[cod]
 .cache/
 .vite/
 .eslintcache

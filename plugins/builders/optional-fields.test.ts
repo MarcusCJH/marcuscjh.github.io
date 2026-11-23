@@ -23,6 +23,7 @@ function bareData(): SiteData {
     social: [],
     navigation: [],
     showcase: [],
+    blog: [],
     timeline: [],
     skills: {},
   };
@@ -79,11 +80,12 @@ describe('buildManifest fallbacks', () => {
 });
 
 describe('buildSitemap optional fields', () => {
-  it('emits only the home entry, with no image block, for bare data', () => {
+  it('emits the home and blog entries, with no image block, for bare data', () => {
     const xml = buildSitemap(bareData(), '2026-01-01');
     expect(xml).not.toContain('image:image');
-    expect(xml.match(/<url>/g)).toHaveLength(1);
+    expect(xml.match(/<url>/g)).toHaveLength(2);
     expect(xml).toContain('<loc>/</loc>');
+    expect(xml).toContain('<loc>/blog/</loc>');
   });
 
   it('omits the image block for projects without a background image', () => {
@@ -282,7 +284,11 @@ describe('renderProjectPage optional fields', () => {
     expect(html).toContain('This project does not currently have a public link.');
     expect(html).toContain('<span>01 / 01</span>');
     expect(html.match(/href="\/projects\/solo\/"/g)).toHaveLength(2);
-    expect(html).toContain('<meta property="og:image" content="./showcase/hero&amp;main.png">');
+    // The site default, resolved against the base url: a relative og:image is
+    // not resolved by most scrapers.
+    expect(html).toContain(
+      '<meta property="og:image" content="https://example.com/showcase/hero&amp;main.png">'
+    );
   });
 
   it('emits no image meta when neither the project nor the site has an image', () => {
@@ -296,7 +302,8 @@ describe('renderProjectPage optional fields', () => {
     expect(html).not.toContain('twitter:image');
     expect(html).toContain('<meta name="theme-color" content="#c6f24e">');
     expect(html).toContain('href="https://w.example.com/projects/solo/"');
-    expect(html).toContain('<a href="mailto:"></a>');
+    // No address in data.json leaves the footer without a dead mailto: link.
+    expect(html).not.toContain('mailto:');
   });
 
   it('uses the background image when the modal has none, and an absolute URL as-is', () => {

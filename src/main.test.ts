@@ -70,6 +70,9 @@ const features = vi.hoisted(() => ({
   initSocials: vi.fn(),
   initTimeline: vi.fn(),
   initShowcase: vi.fn(),
+  initBlog: vi.fn(),
+  initReader: vi.fn(),
+  openReader: vi.fn(),
   initFooter: vi.fn(),
   initScrollAnimations: vi.fn(),
   startEntranceAnimations: vi.fn(),
@@ -101,6 +104,11 @@ vi.mock('./features/nav', () => ({ initNav: features.initNav }));
 vi.mock('./features/socials', () => ({ initSocials: features.initSocials }));
 vi.mock('./features/timeline', () => ({ initTimeline: features.initTimeline }));
 vi.mock('./features/showcase', () => ({ initShowcase: features.initShowcase }));
+vi.mock('./features/blog', () => ({ initBlog: features.initBlog }));
+vi.mock('./features/reader', () => ({
+  initReader: features.initReader,
+  openReader: features.openReader,
+}));
 vi.mock('./features/footer', () => ({ initFooter: features.initFooter }));
 vi.mock('./features/scroll-animations', () => ({
   initScrollAnimations: features.initScrollAnimations,
@@ -153,6 +161,8 @@ describe('main', () => {
     features.initNav.mockImplementation(record('initNav'));
     features.initSocials.mockImplementation(record('initSocials'));
     features.initTimeline.mockImplementation(record('initTimeline'));
+    features.initBlog.mockImplementation(record('initBlog'));
+    features.initReader.mockImplementation(record('initReader'));
     features.initShowcase.mockImplementation(record('initShowcase'));
     features.initFooter.mockImplementation(record('initFooter'));
     features.initScrollAnimations.mockImplementation(record('initScrollAnimations'));
@@ -179,6 +189,8 @@ describe('main', () => {
       'initNav',
       'initSocials',
       'initTimeline',
+      'initBlog',
+      'initReader',
       'initShowcase',
       'initFooter',
       'initScrollAnimations',
@@ -206,6 +218,21 @@ describe('main', () => {
       config.loadingMessages,
       config.loadingReady
     );
+  });
+
+  it('wires the blog without handing it any data', async () => {
+    await bootstrap();
+
+    // The band is prerendered and the window reads it, so neither is given a
+    // post list — nothing about the blog is fetched at runtime.
+    expect(features.initReader).toHaveBeenCalledWith();
+
+    // A row opens the post in the window, which owns the dialog from there
+    // on; main does not reach past it to the dialog itself.
+    const openPost = features.initBlog.mock.calls[0]?.[0] as (id: string) => void;
+    openPost('a-post');
+    expect(features.openReader).toHaveBeenCalledWith('a-post');
+    expect(features.openModal).not.toHaveBeenCalled();
   });
 
   it('gives the nav a resume handler that opens the resume dialog', async () => {

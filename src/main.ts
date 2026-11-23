@@ -13,6 +13,8 @@ import { initNav } from './features/nav';
 import { initSocials } from './features/socials';
 import { initTimeline } from './features/timeline';
 import { initShowcase } from './features/showcase';
+import { initBlog } from './features/blog';
+import { initReader, openReader } from './features/reader';
 import { initFooter } from './features/footer';
 import { initScrollAnimations, startEntranceAnimations } from './features/scroll-animations';
 import { initModal, openModal, openResumeModal } from './features/modal';
@@ -50,6 +52,10 @@ async function bootstrap(): Promise<void> {
     emptyMessage: config.emptyMessage ?? DEFAULT_TEXT.emptyMessage,
     onOpenItem: item => openModal(item.company, item),
   });
+  // The band is prerendered; these only make it work. Neither needs the post
+  // list — the band on the page is the list.
+  initBlog(openReader);
+  initReader();
   initShowcase({
     projects: dataService.getShowcase(),
     onOpenProject: project => openModal(project.title, project),

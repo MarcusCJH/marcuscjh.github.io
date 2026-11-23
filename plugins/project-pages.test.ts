@@ -1,30 +1,12 @@
 import type { Rollup } from 'vite';
-type NormalizedOutputOptions = Rollup.NormalizedOutputOptions;
 type OutputBundle = Rollup.OutputBundle;
-type PluginContext = Rollup.PluginContext;
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { projectPagesPlugin } from './project-pages.ts';
 import { loadSiteData } from './site-data.ts';
-import { hookFunction } from './test-fixtures.ts';
+import { runGenerateBundle } from './test-fixtures.ts';
 
-type Generate = (this: PluginContext, o: NormalizedOutputOptions, b: OutputBundle) => void;
-
-interface EmittedAsset {
-  type: string;
-  fileName: string;
-  source: string;
-}
-
-function run(bundle: OutputBundle, errorImpl: (message: string) => void) {
-  const emitFile = vi.fn<(file: EmittedAsset) => string>(() => 'ref');
-  const error = vi.fn(errorImpl);
-  const ctx = { emitFile, error } as unknown as PluginContext;
-  hookFunction(projectPagesPlugin().generateBundle as unknown as Generate).call(
-    ctx,
-    {} as NormalizedOutputOptions,
-    bundle
-  );
-  return { emitFile, error };
+function run(bundle: OutputBundle, errorImpl?: (message: string) => void) {
+  return runGenerateBundle(projectPagesPlugin(), bundle, errorImpl);
 }
 
 describe('projectPagesPlugin', () => {
@@ -39,11 +21,11 @@ describe('projectPagesPlugin', () => {
       'assets/index-abc.js': { type: 'chunk', fileName: 'assets/index-abc.js' },
       'assets/index-abc.css': { type: 'asset', fileName: 'assets/index-abc.css' },
     } as unknown as OutputBundle;
-    const { emitFile, error } = run(bundle, () => undefined);
+    const { emitFile, error, files: emitted } = run(bundle);
     const data = loadSiteData();
     expect(error).not.toHaveBeenCalled();
     expect(emitFile).toHaveBeenCalledTimes(data.showcase.length);
-    const files = emitFile.mock.calls.map(([file]) => file);
+    const files = emitted();
     expect(files.map(file => file.fileName)).toEqual(
       data.showcase.map(project => `projects/${project.id}/index.html`)
     );
@@ -58,13 +40,13 @@ describe('projectPagesPlugin', () => {
     const bundle = {
       'a.css': { type: 'chunk', fileName: 'a.css' },
     } as unknown as OutputBundle;
-    const { emitFile, error } = run(bundle, () => undefined);
+    const { emitFile, error } = run(bundle);
     expect(error).toHaveBeenCalledTimes(1);
     expect(emitFile).not.toHaveBeenCalled();
   });
 
   it('reports an error and emits nothing when there is no CSS asset', () => {
-    const { emitFile, error } = run({}, () => undefined);
+    const { emitFile, error } = run({});
     expect(error).toHaveBeenCalledWith(expect.stringContaining('production CSS asset'));
     expect(emitFile).not.toHaveBeenCalled();
   });

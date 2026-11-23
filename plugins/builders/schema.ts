@@ -1,9 +1,16 @@
-import { absoluteUrl, normalizeBaseUrl } from '../lib/urls.ts';
+import { absoluteUrl } from '../lib/urls.ts';
+import { orderedPosts, blogDescription } from '../lib/blog.ts';
+import { BLOG_PATH, postUrl, projectUrl, siteContext } from '../lib/site.ts';
 import type {
+  BlogDocumentSchema,
+  BlogSchema,
+  BreadcrumbListSchema,
   ItemListSchema,
   PersonSchema,
+  PersonStubSchema,
   ProfilePageSchema,
   ProjectListItemSchema,
+  ProjectSchemaType,
   SiteData,
   WebsiteSchema,
 } from '../types.ts';
@@ -11,19 +18,63 @@ import type {
 /** Projects that are talks/articles rather than software get a CreativeWork type. */
 const CREATIVE_WORK_IDS = new Set(['datav-webinar']);
 
-function personBaseUrl(data: SiteData): string {
-  return normalizeBaseUrl(data.seo.defaults?.url || data.config.website || '');
+/** Whether a project is described as a CreativeWork rather than software. */
+export function isCreativeWork(projectId: string): boolean {
+  return CREATIVE_WORK_IDS.has(projectId);
 }
 
-function displayName(data: SiteData): string {
-  return data.config.real_name || data.config.name;
+/** How a project is typed in schema.org: software, or a talk/article. */
+export function projectSchemaType(projectId: string): ProjectSchemaType {
+  return isCreativeWork(projectId) ? 'CreativeWork' : 'SoftwareApplication';
+}
+
+/**
+ * The fields that make an entity a web app, or nothing for a CreativeWork.
+ *
+ * Said in one place so the `ItemList` on the home page and a project's own
+ * page cannot describe the same project differently.
+ */
+export function softwareFields(projectId: string): {
+  applicationCategory?: string;
+  operatingSystem?: string;
+} {
+  return isCreativeWork(projectId)
+    ? {}
+    : { applicationCategory: 'WebApplication', operatingSystem: 'Web' };
+}
+
+/** Reference to the Person entity every document hangs off. */
+export function personRef(baseUrl: string): { '@id': string } {
+  return { '@id': `${baseUrl}/#person` };
+}
+
+/** The same Person, named inline where a page-level entity needs the name. */
+export function personStub(baseUrl: string, name: string): PersonStubSchema {
+  return { '@type': 'Person', '@id': `${baseUrl}/#person`, name };
+}
+
+/**
+ * A `BreadcrumbList` from a trail of pages, numbered in order.
+ *
+ * Positions are assigned here rather than written out: a hand-numbered trail
+ * is one edit away from having two second items.
+ */
+export function breadcrumbList(trail: { name: string; item: string }[]): BreadcrumbListSchema {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: trail.map((entry, index) => ({
+      '@type': 'ListItem' as const,
+      position: index + 1,
+      name: entry.name,
+      item: entry.item,
+    })),
+  };
 }
 
 /** schema.org `Person` describing the site owner (the JSON-LD root entity). */
 export function buildPersonSchema(data: SiteData): PersonSchema {
   const { config, social, timeline, skills } = data;
-  const name = displayName(data);
-  const baseUrl = personBaseUrl(data);
+  const { authorName: name, baseUrl } = siteContext(data);
   const currentWork = [...timeline]
     .filter(item => item.category === 'work')
     .sort((a, b) => b.order - a.order)[0];
@@ -61,8 +112,7 @@ export function buildPersonSchema(data: SiteData): PersonSchema {
 
 /** schema.org `ItemList` of every showcase project, authored by the Person. */
 export function buildProjectsSchema(data: SiteData): ItemListSchema {
-  const baseUrl = personBaseUrl(data);
-  const name = displayName(data);
+  const { authorName: name, baseUrl } = siteContext(data);
 
   return {
     '@context': 'https://schema.org',
@@ -71,36 +121,67 @@ export function buildProjectsSchema(data: SiteData): ItemListSchema {
     name: `${name}'s software projects`,
     description: `Selected software projects and applications developed by ${name}`,
     itemListElement: data.showcase.map((project, index) => {
-      const projectUrl = `${baseUrl}/projects/${encodeURIComponent(project.id)}/`;
+      const url = projectUrl(baseUrl, project.id);
       const item: ProjectListItemSchema = {
-        '@type': CREATIVE_WORK_IDS.has(project.id) ? 'CreativeWork' : 'SoftwareApplication',
+        '@type': projectSchemaType(project.id),
         name: project.modalContent?.title || project.title,
         ...(project.modalContent?.description
           ? { description: project.modalContent.description }
           : {}),
-        ...(CREATIVE_WORK_IDS.has(project.id)
-          ? {}
-          : { applicationCategory: 'WebApplication', operatingSystem: 'Web' }),
+        ...softwareFields(project.id),
         ...(project.technologies?.length ? { keywords: project.technologies.join(', ') } : {}),
-        url: projectUrl,
-        mainEntityOfPage: projectUrl,
+        url,
+        mainEntityOfPage: url,
         ...(project.backgroundImage
           ? { image: absoluteUrl(project.backgroundImage, baseUrl) }
           : {}),
-        author: { '@id': `${baseUrl}/#person` },
+        author: personRef(baseUrl),
       };
       return { '@type': 'ListItem' as const, position: index + 1, item };
     }),
   };
 }
 
+/**
+ * schema.org `Blog` listing every post, authored by the Person.
+ *
+ * Returned without an `@context` so it can sit inside the blog index's
+ * `@graph`; `buildBlogDocumentSchema` adds one for the home page head.
+ */
+export function buildBlogSchema(data: SiteData): BlogSchema {
+  const { authorName: name, baseUrl } = siteContext(data);
+
+  return {
+    '@type': 'Blog',
+    '@id': `${baseUrl}/#blog`,
+    name: `${name}'s blog`,
+    description: blogDescription(data),
+    url: `${baseUrl}${BLOG_PATH}`,
+    author: personRef(baseUrl),
+    blogPost: orderedPosts(data).map(post => {
+      const url = postUrl(baseUrl, post.id);
+      return {
+        '@type': 'BlogPosting' as const,
+        headline: post.title,
+        description: post.intro.join(' '),
+        url,
+        mainEntityOfPage: url,
+        datePublished: post.date,
+        ...(post.tags?.length ? { keywords: post.tags } : {}),
+        author: personRef(baseUrl),
+      };
+    }),
+  };
+}
+
+/** The `Blog` as a standalone JSON-LD document for the home page head. */
+export function buildBlogDocumentSchema(data: SiteData): BlogDocumentSchema {
+  return { '@context': 'https://schema.org', ...buildBlogSchema(data) };
+}
+
 /** schema.org `WebSite` for the portfolio itself. */
 export function buildWebsiteSchema(data: SiteData): WebsiteSchema {
-  const { config } = data;
-  const name = config.real_name || config.name || '';
-  // Matches buildPersonSchema and renderProjectPage; without the
-  // config.website fallback the @id bases could disagree.
-  const baseUrl = normalizeBaseUrl(data.seo.defaults?.url || config.website || '');
+  const { authorName: name, baseUrl, jobTitle } = siteContext(data);
 
   return {
     '@context': 'https://schema.org',
@@ -108,8 +189,8 @@ export function buildWebsiteSchema(data: SiteData): WebsiteSchema {
     '@id': `${baseUrl}/#website`,
     name: `${name} — Portfolio`,
     url: `${baseUrl}/`,
-    description: `Personal portfolio of ${name}, ${config.title || ''}.`,
-    author: { '@id': `${baseUrl}/#person` },
+    description: `Personal portfolio of ${name}, ${jobTitle}.`,
+    author: personRef(baseUrl),
   };
 }
 
@@ -127,7 +208,7 @@ export function buildProfilePageSchema(
   data: SiteData,
   options: ProfilePageOptions
 ): ProfilePageSchema {
-  const baseUrl = normalizeBaseUrl(data.seo.defaults?.url || '');
+  const { baseUrl } = siteContext(data);
 
   return {
     '@context': 'https://schema.org',
@@ -137,12 +218,7 @@ export function buildProfilePageSchema(
     name: options.title,
     description: options.description,
     dateModified: options.dateModified,
-    mainEntity: { '@id': `${baseUrl}/#person` },
+    mainEntity: personRef(baseUrl),
     isPartOf: { '@id': `${baseUrl}/#website` },
   };
-}
-
-/** Whether a project is described as a CreativeWork rather than software. */
-export function isCreativeWork(projectId: string): boolean {
-  return CREATIVE_WORK_IDS.has(projectId);
 }

@@ -6,7 +6,8 @@
     "navigation": "Set 'enabled: false' to hide sections and navigation items",
     "social": "Add/remove social media links",
     "showcase": "Add/remove/modify project showcases",
-    "timeline": "Add/remove/modify timeline entries (work, education, certifications, awards). Each modalContent.details line is rendered as a bullet; no need to type one. Indent by two spaces to nest a line under the one above, leave a line blank to start a new group, end a line with a parenthesised date range for a role heading or with a colon for a group label, and put prose in description instead"
+    "timeline": "Add/remove/modify timeline entries (work, education, certifications, awards). Each modalContent.details line is rendered as a bullet; no need to type one. Indent by two spaces to nest a line under the one above, leave a line blank to start a new group, end a line with a parenthesised date range for a role heading or with a colon for a group label, and put prose in description instead",
+    "blog": "Not in this file. Generated into content/blog by `npm run sync:blog` — index.json lists the posts, <id>.html holds each article. See content/blog/README.md"
   },
   "config": {
     "name": "marcus.cjh",
@@ -160,8 +161,8 @@
             "url": "https://marcuscjh.com/splitleh/"
           },
           {
-            "text": "Read Development Story",
-            "url": "https://medium.com/@marcuscjh/i-built-a-receipt-splitter-because-i-was-too-lazy-to-do-the-math-myself-159677f6b566"
+            "text": "Read the write-up",
+            "url": "/blog/receipt-splitter/"
           },
           {
             "text": "View Source Code",
@@ -212,8 +213,8 @@
         "description": "An email validation tool that answers whether an email looks like it belongs to a real human or a bot, going beyond basic @ checks. Uses AI (Ollama) plus traditional validation to evaluate domain legitimacy, username patterns, and name–email coherence. Three modes: AI-only, Non-AI only, and Hybrid (recommended). Supports single-email analysis and batch CSV processing for whitelist/blacklist decisions. Built with FastAPI, Next.js, TypeScript, and local Ollama. For local use only.",
         "links": [
           {
-            "text": "Read Development Story",
-            "url": "https://medium.com/@marcuscjh/i-built-bouncerbot-without-knowing-what-email-validation-even-was-2200cf603aca"
+            "text": "Read the write-up",
+            "url": "/blog/bouncerbot-email-validation/"
           }
         ]
       }
@@ -258,8 +259,8 @@
         "description": "An automated incident response system built with Amazon Connect that triggers escalation calls when alerts are received. The system uses AWS Lambda to orchestrate outbound calls, with automatic escalation to secondary contacts if the first contact does not respond. Features include call status monitoring, DynamoDB logging, and SNS integration for alert management.",
         "links": [
           {
-            "text": "Read Development Story",
-            "url": "https://marcuscjh.medium.com/leveraging-amazon-connect-for-real-time-incident-response-calls-bd3c43440662"
+            "text": "Read the write-up",
+            "url": "/blog/amazon-connect-incident-response/"
           }
         ]
       }
@@ -278,8 +279,8 @@
         "image": "./showcase/endlessJumper/6_Final.gif",
         "links": [
           {
-            "text": "Read Development Story",
-            "url": "https://marcuscjh.medium.com/built-a-game-in-2-hours-with-amazon-q-d02c1da6dd53"
+            "text": "Read the write-up",
+            "url": "/blog/building-a-game-with-amazon-q/"
           },
           {
             "text": "View Source Code",
@@ -903,6 +904,12 @@
       "enabled": true,
       "title": "projects",
       "icon": "fas fa-rocket"
+    },
+    {
+      "id": "blog",
+      "enabled": true,
+      "title": "blog",
+      "icon": "fas fa-pen-nib"
     },
     {
       "id": "resume",

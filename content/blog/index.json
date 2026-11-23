@@ -1,0 +1,160 @@
+[
+  {
+    "id": "receipt-splitter",
+    "title": "I Built a Receipt Splitter Because I Was Too Lazy to Do the Math Myself",
+    "date": "2026-10-07",
+    "readingMinutes": 3,
+    "tags": [
+      "Problems",
+      "AWS CDK",
+      "Claude",
+      "Code",
+      "AWS"
+    ],
+    "intro": [
+      "My team does proper restaurant lunches fairly regularly. Someone always ends up footing the whole bill upfront. Usually me.",
+      "Then comes the part I hate. Who had what? What’s their share after GST, service charge, and any discounts? I’m not going to pretend otherwise: I’m bad at mental math under pressure. I want to split it fairly, but the phone calculator isn’t helping when four people are staring at me."
+    ],
+    "links": [
+      {
+        "text": "Read on Medium",
+        "url": "https://marcuscjh.medium.com/i-built-a-receipt-splitter-because-i-was-too-lazy-to-do-the-math-myself-159677f6b566"
+      }
+    ]
+  },
+  {
+    "id": "bouncerbot-email-validation",
+    "title": "I Built BouncerBot Without Knowing What Email Validation Even Was",
+    "date": "2026-06-04",
+    "readingMinutes": 6,
+    "tags": [
+      "AI",
+      "LLM",
+      "Bots",
+      "Vibe coding"
+    ],
+    "intro": [
+      "“What if we could tell if an email is from a real person or a bot?”",
+      "The thing was, I didn’t actually know what email validation was. I knew emails had an @ symbol. That was about it."
+    ],
+    "links": [
+      {
+        "text": "Read on Medium",
+        "url": "https://marcuscjh.medium.com/i-built-bouncerbot-without-knowing-what-email-validation-even-was-2200cf603aca"
+      }
+    ]
+  },
+  {
+    "id": "apple-push-notifications-aws-sns",
+    "title": "Sending Apple Push Notifications via AWS SNS",
+    "date": "2026-05-21",
+    "readingMinutes": 7,
+    "tags": [
+      "Push notifications",
+      "iOS",
+      "Software development",
+      "AWS"
+    ],
+    "intro": [
+      "If you’ve tried setting up iOS push notifications through AWS SNS, you’ve probably hit the same wall I did. CloudFormation has no native resource for an SNS Platform Application, and the AWS docs quietly assume you’ll click through the console to create one. I didn’t want to. Here’s how I kept the whole thing in CDK, credential rotation included.",
+      "I send iOS push notifications for case updates, status changes, and field actions. The events originate in backend Lambdas that have no direct way to reach a device, so I route them through SNS."
+    ],
+    "links": [
+      {
+        "text": "Read on Medium",
+        "url": "https://marcuscjh.medium.com/sending-apple-push-notifications-via-aws-sns-f0507e76ae2c"
+      }
+    ]
+  },
+  {
+    "id": "rebuilding-my-portfolio-with-ai",
+    "title": "How I Rebuilt My Portfolio with a Little Help from AI",
+    "date": "2026-01-23",
+    "readingMinutes": 2,
+    "tags": [
+      "Software engineering",
+      "Automation",
+      "Web development",
+      "Portfolio",
+      "AI"
+    ],
+    "intro": [
+      "What started as a messy side project is now a smarter, easier to maintain site, thanks to a configuration-driven approach and modern dev tools.",
+      "Like many developers, my portfolio started as a quick weekend project. It was built with plain HTML, CSS, and JavaScript, functional but outdated, hard to maintain, and definitely not something I was proud of."
+    ],
+    "links": [
+      {
+        "text": "Read on Medium",
+        "url": "https://marcuscjh.medium.com/how-i-rebuilt-my-portfolio-with-a-little-help-from-ai-5b14bbc877aa"
+      }
+    ]
+  },
+  {
+    "id": "building-a-game-with-amazon-q",
+    "title": "Built a Game in 2 Hours with Amazon Q",
+    "date": "2025-06-19",
+    "readingMinutes": 2,
+    "tags": [
+      "AWS",
+      "Amazon q",
+      "Python",
+      "Amazon q cli",
+      "Pygame"
+    ],
+    "intro": [
+      "So I was walking around AWS Summit Singapore and saw this poster:",
+      "“Build Games with Amazon Q CLI” Score a T-shirt."
+    ],
+    "links": [
+      {
+        "text": "Read on Medium",
+        "url": "https://marcuscjh.medium.com/built-a-game-in-2-hours-with-amazon-q-d02c1da6dd53"
+      }
+    ]
+  },
+  {
+    "id": "aws-recertification-gamification",
+    "title": "My AWS Cloud Certification Was Expiring — Here’s How I Recertified It Through Gamification",
+    "date": "2025-03-11",
+    "readingMinutes": 2,
+    "tags": [
+      "AWS",
+      "AWS",
+      "AWS certification",
+      "Certification",
+      "Continuous improvement"
+    ],
+    "intro": [
+      "📩 “Important: Your AWS Certification expires on Mar 23, 2025”",
+      "Wait, what? My AWS Certified Cloud Practitioner credential was about to expire! And, of course, like any responsible tech professional, I had totally not forgotten about it (okay, maybe just a little)."
+    ],
+    "links": [
+      {
+        "text": "Read on Medium",
+        "url": "https://marcuscjh.medium.com/my-aws-cloud-certification-was-expiring-heres-how-i-recertified-it-through-gamification-4465f7bc4c25"
+      }
+    ]
+  },
+  {
+    "id": "amazon-connect-incident-response",
+    "title": "Leveraging Amazon Connect for Real-Time Incident Response Calls",
+    "date": "2024-09-27",
+    "readingMinutes": 6,
+    "tags": [
+      "Amazon connect",
+      "Step by step guide",
+      "AWS Lambda",
+      "AWS"
+    ],
+    "intro": [
+      "Amazon Connect is a cloud-based contact center.",
+      "This use case was to automate incident response calls: when an alert is triggered, it sends the alert to SNS, which triggers a Lambda function. This Lambda function calls the first escalation point. If no one answers, it escalates to the second contact."
+    ],
+    "links": [
+      {
+        "text": "Read on Medium",
+        "url": "https://marcuscjh.medium.com/leveraging-amazon-connect-for-real-time-incident-response-calls-bd3c43440662"
+      }
+    ]
+  }
+]

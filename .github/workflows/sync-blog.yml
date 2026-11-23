@@ -1,0 +1,45 @@
+name: Sync Blog from Medium
+
+# Medium is the source of truth for the blog, but the site build reads the
+# committed copy so a Medium outage can never break a deploy. This keeps the
+# two in step: it pulls the feed, and commits the result when it differs.
+# Pushing to master triggers the existing deploy workflow in turn.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every day at 03:00 UTC (11:00 SGT) — a new post goes live the morning
+    # after it is published, without a deploy having to be run by hand.
+    - cron: '0 3 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-blog
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Pull the feed
+        run: npm run sync:blog
+
+      - name: Commit any changes
+        run: |
+          if git diff --quiet -- content/blog; then
+            echo "Blog is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/blog
+          git commit -m "chore(blog): Sync posts from Medium"
+          git push

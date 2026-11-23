@@ -38,13 +38,14 @@ describe('buildHeadTags', () => {
     expect(links[2]!.attrs?.href).toBe('/sitemap.xml');
   });
 
-  it('injects the four JSON-LD documents, in order, as 4-space indented JSON', () => {
+  it('injects the five JSON-LD documents, in order, as 4-space indented JSON', () => {
     const scripts = tags.filter(tag => tag.tag === 'script');
     expect(scripts.map(script => script.attrs?.['data-schema'])).toEqual([
       'website',
       'profile',
       'person',
       'projects',
+      'blog',
     ]);
     expect(scripts.every(script => script.attrs?.type === 'application/ld+json')).toBe(true);
     expect(scripts[1]!.children).toContain('\n    "dateModified": "2026-11-08T12:34:56.000Z",');

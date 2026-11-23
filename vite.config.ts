@@ -5,6 +5,7 @@ import {
   seoHeadPlugin,
   sitemapPlugin,
   webManifestPlugin,
+  blogPagesPlugin,
 } from './plugins/index.ts';
 
 export default defineConfig({
@@ -13,6 +14,7 @@ export default defineConfig({
     webManifestPlugin(),
     sitemapPlugin(),
     projectPagesPlugin(),
+    blogPagesPlugin(),
     devSeoRoutesPlugin(),
   ],
   base: '/',

@@ -122,6 +122,23 @@
     }
   }
 
+  /* A section note that is a link out, such as the blog band pointing at
+     the full index. Underlined rather than coloured: the accent is spent
+     on one thing per band. */
+  .section-link {
+    color: var(--fg-muted);
+    border-bottom: 1px solid var(--line-strong);
+    padding-bottom: 2px;
+    transition:
+      color var(--dur-1) var(--ease-out),
+      border-color var(--dur-1) var(--ease-out);
+  }
+
+  .section-link:hover {
+    color: var(--acid);
+    border-bottom-color: var(--acid-dim);
+  }
+
   .eyebrow {
     font-family: var(--font-mono);
     font-size: var(--step--2);
