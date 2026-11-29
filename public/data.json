@@ -628,9 +628,9 @@
       "order": 6,
       "startDate": "Jun 2019",
       "company": "Alibaba Cloud",
-      "title": "Alibaba Cloud Associate - Cloud Computing",
+      "title": "ACA Cloud Computing Certification",
       "modalContent": {
-        "title": "Alibaba Cloud Associate - Cloud Computing",
+        "title": "ACA Cloud Computing Certification",
         "subtitle": "Jun 2019",
         "location": "Online",
         "details": [
@@ -644,9 +644,9 @@
       "order": 7,
       "startDate": "Dec 2019",
       "company": "Alibaba Cloud",
-      "title": "Alibaba Cloud Professional - Cloud Computing",
+      "title": "ACP Cloud Computing Certification",
       "modalContent": {
-        "title": "Alibaba Cloud Professional - Cloud Computing",
+        "title": "ACP Cloud Computing Certification",
         "subtitle": "Dec 2019",
         "location": "Online",
         "details": [
@@ -707,10 +707,10 @@
       "category": "certification",
       "order": 10,
       "startDate": "Apr 2021",
-      "company": "Axelos",
-      "title": "ITIL® Foundation Certificate in IT Service Management",
+      "company": "AXELOS",
+      "title": "ITIL® 4 Foundation",
       "modalContent": {
-        "title": "ITIL® Foundation Certificate in IT Service Management",
+        "title": "ITIL® 4 Foundation",
         "subtitle": "Apr 2021",
         "location": "Online",
         "details": [
@@ -724,9 +724,9 @@
       "order": 11,
       "startDate": "Jun 2021",
       "company": "Pegasystems",
-      "title": "Certified System Architect (CSA)",
+      "title": "Pega Certified System Architect (PCSA)",
       "modalContent": {
-        "title": "Certified System Architect (CSA)",
+        "title": "Pega Certified System Architect (PCSA)",
         "subtitle": "Jun 2021",
         "location": "Online",
         "details": [

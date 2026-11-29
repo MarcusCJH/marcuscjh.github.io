@@ -38,8 +38,8 @@ CERT_CFG = {
         "label": "Alibaba Cloud", "color": "FF6A00", "logo": "alibabacloud",
         "strip": ["Alibaba Cloud "],
     },
-    "Axelos": {
-        "label": "Axelos", "color": "6E1C7A", "logo": None,
+    "AXELOS": {
+        "label": "AXELOS", "color": "6E1C7A", "logo": None,
         "strip": [],
     },
     "Pegasystems": {
