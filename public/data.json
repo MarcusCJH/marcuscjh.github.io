@@ -849,8 +849,24 @@
       }
     },
     {
-      "category": "work",
+      "category": "certification",
       "order": 19,
+      "startDate": "Nov 2026",
+      "company": "Anthropic",
+      "title": "Claude Certified Associate: Foundations",
+      "modalContent": {
+        "title": "Claude Certified Associate: Foundations",
+        "subtitle": "Nov 2026",
+        "location": "Online",
+        "details": [
+          "Practical, everyday use of Claude across business and technical workflows",
+          "Prompting techniques, Claude product surfaces, and responsible AI practices"
+        ]
+      }
+    },
+    {
+      "category": "work",
+      "order": 20,
       "startDate": "Apr 2021",
       "endDate": "Present",
       "company": "Accenture",
