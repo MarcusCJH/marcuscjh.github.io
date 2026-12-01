@@ -6,21 +6,24 @@ A modern, responsive portfolio website built with TypeScript, Vite, and modern w
 
 ## 🚀 Quick Start
 
+Requires the Node version in [`.nvmrc`](./.nvmrc) and [pnpm](https://pnpm.io).
+Node 26 no longer ships Corepack, so install pnpm once: `npm install -g pnpm`.
+
 ```bash
 # Install dependencies
-npm install
+pnpm install
 
 # Start development server
-npm run dev
+pnpm run dev
 
 # Run tests (watch mode)
-npm run test
+pnpm run test
 
 # Run tests once, as CI does
-npm run test:run
+pnpm run test:run
 
 # Build for production
-npm run build
+pnpm run build
 ```
 
 Deployment to GitHub Pages happens automatically via GitHub Actions on push to `master`/`main`.

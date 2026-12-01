@@ -12,8 +12,8 @@ feed. Nothing generated goes into `public/data.json` — that file is yours, and
 the browser downloads it on every visit.
 
 ```
-npm run sync:blog                      # the live feed
-npm run sync:blog -- --feed <url>      # a saved copy, for working offline
+pnpm run sync:blog                      # the live feed
+pnpm run sync:blog -- --feed <url>      # a saved copy, for working offline
 ```
 
 The build reads the committed copy, never the network, so a Medium outage
