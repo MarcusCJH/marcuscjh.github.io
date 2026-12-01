@@ -14,6 +14,10 @@ import urllib.request
 # ---------------------------------------------------------------------------
 
 CERT_CFG = {
+    "Anthropic": {
+        "label": "Anthropic", "color": "D97757", "logo": "claude",
+        "strip": ["Claude Certified "],
+    },
     "Amazon Web Services": {
         "label": "AWS", "color": "FF9900", "logo": "amazon-aws",
         "strip": ["AWS Certified "],
@@ -31,7 +35,7 @@ CERT_CFG = {
         "strip": ["Databricks Certified "],
     },
     "Scrum Alliance": {
-        "label": "Scrum Alliance", "color": "009FDA", "logo": None,
+        "label": "Scrum Alliance", "color": "009FDA", "logo": "scrumalliance",
         "strip": [],
     },
     "Alibaba Cloud": {
