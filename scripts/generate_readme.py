@@ -19,7 +19,7 @@ CERT_CFG = {
         "strip": ["Claude Certified "],
     },
     "Amazon Web Services": {
-        "label": "AWS", "color": "FF9900", "logo": "amazon-aws",
+        "label": "AWS", "color": "FF9900", "logo": "aws",
         "strip": ["AWS Certified "],
     },
     "Google Cloud": {
@@ -50,6 +50,40 @@ CERT_CFG = {
         "label": "Pega", "color": "FF0000", "logo": None,
         "strip": [],
     },
+}
+
+# shields.io dropped some brands over trademark complaints (AWS, LinkedIn, Java)
+# and never carried others (SQL, Bedrock). custom-icon-badges is a shields.io fork
+# with the same URL grammar that serves those and falls back to simple-icons, so
+# only the logos listed here need the alternate host.
+SHIELDS_HOST = "https://img.shields.io"
+CUSTOM_ICON_HOST = "https://custom-icon-badges.demolab.com"
+CUSTOM_ICON_LOGOS = {
+    "aws", "aws-lambda", "amplify", "cloudwatch", "bedrock",
+    "java", "sql", "linkedin-white",
+}
+
+# Header links: label, colour, logo, url
+SOCIALS = [
+    ("LinkedIn", "0077B5", "linkedin-white", "https://www.linkedin.com/in/marcuschanjh"),
+    ("GitHub", "181717", "github", "https://github.com/MarcusCJH"),
+    ("Telegram", "2CA5E0", "telegram", "https://t.me/marcuscjh"),
+    ("Portfolio", "000000", "about.me", "https://marcuscjh.com"),
+]
+
+# Logo per skill name, keyed on the name after strip_detail(). Entries with no
+# recognisable brand mark are simply absent.
+SKILL_LOGOS = {
+    "TypeScript": "typescript", "Python": "python", "SQL": "sql", "Java": "java",
+    "Next.js": "nextdotjs", "Vite / PWA": "vite", "Django": "django",
+    "FastAPI": "fastapi", "GraphQL": "graphql",
+    "AWS Serverless": "aws-lambda", "AWS CDK": "aws", "Amplify": "amplify",
+    "Event-driven & Observability": "cloudwatch",
+    "Alibaba Cloud Data & BI": "alibabacloud",
+    "Terraform": "terraform", "Docker": "docker",
+    "CI/CD & Automation": "githubactions", "Databricks": "databricks",
+    "Amazon Bedrock": "bedrock", "SageMaker": "aws", "Local LLMs": "ollama",
+    "Agile / Scrum": "scrumalliance", "Jira": "jira",
 }
 
 # Label and badge colour per data.json skill category (order comes from data.json)
@@ -85,11 +119,13 @@ def shield_enc(s: str) -> str:
 
 
 def make_badge(label: str, message: str | None = None,
-               color: str = "555555", logo: str | None = None) -> str:
+               color: str = "555555", logo: str | None = None,
+               style: str = "flat-square") -> str:
     text = shield_enc(label)
     if message is not None:
         text += f"-{shield_enc(message)}"
-    url = f"https://img.shields.io/badge/{text}-{color}?style=flat-square&logoColor=white"
+    host = CUSTOM_ICON_HOST if logo in CUSTOM_ICON_LOGOS else SHIELDS_HOST
+    url = f"{host}/badge/{text}-{color}?style={style}&logoColor=white"
     if logo:
         url += f"&logo={logo}"
     alt = label if message is None else f"{label}: {message}"
@@ -183,10 +219,19 @@ def generate_readme(data: dict) -> str:
         if not items:
             continue
         label, color = SKILL_CFG.get(cat, (cat.title(), "555555"))
-        badges = " ".join(make_badge(strip_detail(i), color=color) for i in items)
+        badges = " ".join(
+            make_badge(n, color=color, logo=SKILL_LOGOS.get(n))
+            for n in (strip_detail(i) for i in items)
+        )
         focus_rows.append(f"**{label}** &nbsp; {badges}")
 
     focus_section = "  \n".join(focus_rows)
+
+    # ── Header links ────────────────────────────────────────────────────────
+    social_links = "\n".join(
+        f"[{make_badge(label, color=color, logo=logo, style='for-the-badge')}]({url})"
+        for label, color, logo, url in SOCIALS
+    )
 
     # ── Certifications grouped by vendor ────────────────────────────────────
     certs = sorted(
@@ -241,10 +286,7 @@ def generate_readme(data: dict) -> str:
 
 ### {config['title']} · Singapore
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/marcuschanjh)
-[![GitHub](https://img.shields.io/badge/GitHub-%23181717.svg?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MarcusCJH)
-[![Telegram](https://img.shields.io/badge/Telegram-%232CA5E0.svg?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/marcuscjh)
-[![Portfolio](https://img.shields.io/badge/Portfolio-000000.svg?style=for-the-badge&logo=about.me&logoColor=white)](https://marcuscjh.com)
+{social_links}
 
 </div>
 
