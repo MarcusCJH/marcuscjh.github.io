@@ -53,14 +53,19 @@ CERT_CFG = {
 }
 
 # shields.io dropped some brands over trademark complaints (AWS, LinkedIn, Java)
-# and never carried others (SQL, Bedrock). custom-icon-badges is a shields.io fork
-# with the same URL grammar that serves those and falls back to simple-icons, so
-# only the logos listed here need the alternate host.
+# and carries no mark for generic concepts (SQL, code review). custom-icon-badges
+# is a shields.io fork with the same URL grammar that serves those and falls back
+# to simple-icons, so only the logos listed here need the alternate host.
+#
+# The fork serves both SVG and raster icons. It injects `* { fill: white }` into
+# SVGs, so those honour logoColor and match the shields.io glyphs; rasters cannot
+# be recoloured and render as coloured tiles. Prefer an SVG slug: `sql` is a black
+# PNG, `amplify` a red JPEG, and `bedrock` a Minecraft block, hence the ones below.
 SHIELDS_HOST = "https://img.shields.io"
 CUSTOM_ICON_HOST = "https://custom-icon-badges.demolab.com"
 CUSTOM_ICON_LOGOS = {
-    "aws", "aws-lambda", "amplify", "cloudwatch", "bedrock",
-    "java", "sql", "linkedin-white",
+    "aws", "aws-lambda", "aws-amplify", "cloudwatch", "amazon-bedrock",
+    "java", "database", "code-review", "linkedin-white",
 }
 
 # Header links: label, colour, logo, url
@@ -74,15 +79,16 @@ SOCIALS = [
 # Logo per skill name, keyed on the name after strip_detail(). Entries with no
 # recognisable brand mark are simply absent.
 SKILL_LOGOS = {
-    "TypeScript": "typescript", "Python": "python", "SQL": "sql", "Java": "java",
+    "TypeScript": "typescript", "Python": "python", "SQL": "database", "Java": "java",
     "Next.js": "nextdotjs", "Vite / PWA": "vite", "Django": "django",
     "FastAPI": "fastapi", "GraphQL": "graphql",
-    "AWS Serverless": "aws-lambda", "AWS CDK": "aws", "Amplify": "amplify",
+    "AWS Serverless": "aws-lambda", "AWS CDK": "aws", "Amplify": "aws-amplify",
     "Event-driven & Observability": "cloudwatch",
     "Alibaba Cloud Data & BI": "alibabacloud",
     "Terraform": "terraform", "Docker": "docker",
     "CI/CD & Automation": "githubactions", "Databricks": "databricks",
-    "Amazon Bedrock": "bedrock", "SageMaker": "aws", "Local LLMs": "ollama",
+    "Amazon Bedrock": "amazon-bedrock", "SageMaker": "aws", "Local LLMs": "ollama",
+    "Mentoring & Code Review": "code-review",
     "Agile / Scrum": "scrumalliance", "Jira": "jira",
 }
 
