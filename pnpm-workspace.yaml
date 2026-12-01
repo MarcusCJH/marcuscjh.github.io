@@ -1,0 +1,5 @@
+# Not a workspace: pnpm 11+ reads install policy here, so it must be committed
+# for CI to resolve the same tree. pnpm ignores releases under 24h old; the
+# exemptions below are per-version and can go once the version has aged out.
+minimumReleaseAgeExclude:
+  - globals@17.15.0

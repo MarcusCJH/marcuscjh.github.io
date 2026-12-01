@@ -16,7 +16,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "pre-commit": "npm run lint && npm run format && npx tsc --noEmit && npm run test:run"
+    "pre-commit": "pnpm run lint && pnpm run format && pnpm exec tsc --noEmit && pnpm run test:run"
   },
   "repository": {
     "type": "git",
@@ -47,10 +47,10 @@
     "url": "https://github.com/MarcusCJH/marcuscjh.github.io/issues"
   },
   "homepage": "https://marcuscjh.com",
-  "packageManager": "npm@12.2.2",
+  "packageManager": "pnpm@12.25.1",
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0",
-    "npm": ">=11.6.2"
+    "pnpm": ">=12.25.1"
   },
   "browserslist": [
     "> 1%",

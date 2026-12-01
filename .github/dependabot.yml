@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 5
-    # Keep package.json ranges and package-lock.json updated together.
+    # Keeps package.json ranges and pnpm-lock.yaml in step; "npm" covers pnpm.
     versioning-strategy: increase
     groups:
       all:
