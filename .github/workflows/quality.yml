@@ -1,0 +1,90 @@
+name: 🔍 Quality gate
+
+# The one answer to "is this code good?", called by both pipelines: by
+# merge-check.yml for work outside master, and by deploy.yml for master
+# itself. It used to be written out twice, which is how the two copies ended
+# up disagreeing about whether coverage was collected and whether the build
+# output was checked at all. This workflow never deploys — the caller decides
+# what to do with what it produces.
+
+on:
+  workflow_call:
+    inputs:
+      pages:
+        description: >
+          Upload dist as a GitHub Pages artifact, for a caller that goes on to
+          deploy it. False uploads a plain archive instead, downloadable so a
+          branch can be previewed locally before it reaches master.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: 🔍 Lint, types, tests, build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+
+      # Must precede setup-node: the pnpm cache needs pnpm on PATH.
+      - name: 📦 Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: 🏗️ Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      # Fails if pnpm-lock.yaml is out of sync with package.json.
+      - name: 📦 Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: 🔍 Run ESLint
+        run: pnpm run lint:check
+
+      - name: 💅 Run Prettier check
+        run: pnpm run format:check
+
+      - name: 📝 Run TypeScript check
+        run: pnpm exec tsc --noEmit
+
+      - name: 🧪 Run tests with coverage
+        run: pnpm run test:coverage
+
+      - name: 🔨 Build project
+        run: pnpm run build
+
+      - name: 🔎 Verify build output
+        run: |
+          test -f dist/index.html || { echo "::error::dist/index.html missing after build"; exit 1; }
+          echo "### 🔨 Build output" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Total size: **$(du -sh dist | cut -f1)** across $(find dist -type f | wc -l) files." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 📁 Upload build for deployment
+        if: inputs.pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./dist
+
+      - name: 📁 Upload build preview
+        if: ${{ !inputs.pages }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-${{ github.sha }}
+          path: ./dist
+          retention-days: 7
+
+      - name: 📊 Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ github.sha }}
+          path: ./coverage
+          retention-days: 7
+          if-no-files-found: ignore
