@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { LoadingService } from './loadingService';
 import { DOMUtils } from '@/lib/dom';
-import { APP_CONFIG, DEFAULT_TEXT } from '@/lib/constants';
+import { APP_CONFIG } from '@/lib/constants';
 
 /* Counterpart to loadingService.test.ts, which stubs the DOM entirely. These
    tests run the service against real elements so the visible effects (bar
@@ -29,7 +29,7 @@ describe('LoadingService against a real DOM', () => {
     DOMUtils.clearCache();
     document.body.innerHTML = FIXTURE;
     service = LoadingService.getInstance();
-    service.setMessages(['one', 'two', 'three', 'four', 'five'], DEFAULT_TEXT.loadingReady);
+    service.setMessages(['one', 'two', 'three', 'four', 'five'], 'Ready');
   });
 
   afterEach(() => {
@@ -115,13 +115,32 @@ describe('LoadingService against a real DOM', () => {
       expect(bar().style.width).not.toBe('');
     });
 
-    it('starts from a blank message when the list is empty', () => {
+    it('leaves the line as the document painted it when there is no copy yet', () => {
+      /* data.json is the only home for the progress copy, so before it has
+         loaded the service has nothing to show. It must not write '' over
+         what the document already says — that would swap a real line for an
+         empty row directly in front of first paint. */
       const internals = service as unknown as { state: { messages: string[] } };
       internals.state.messages = [];
+      text().textContent = 'Booting';
       service.startLoading();
-      expect(text().textContent).toBe('');
+      expect(text().textContent).toBe('Booting');
       vi.advanceTimersByTime(500);
-      expect(text().textContent).toBe('');
+      expect(text().textContent).toBe('Booting');
+    });
+
+    it('shows the first message as soon as data.json supplies one', () => {
+      const internals = service as unknown as {
+        state: { messages: string[]; currentMessageIndex: number };
+      };
+      internals.state.messages = [];
+      internals.state.currentMessageIndex = 0;
+      service.startLoading();
+
+      /* The ladder only ever moves forwards, so if setMessages did not paint
+         the rung it is on, the first message would never be seen at all. */
+      service.setMessages(['Initializing', 'Fetching data']);
+      expect(text().textContent).toBe('Initializing');
     });
 
     it('advances through the messages as progress grows', () => {
@@ -156,7 +175,7 @@ describe('LoadingService against a real DOM', () => {
       expect(bar().style.width).toBe('100%');
       expect(bar().parentElement?.getAttribute('aria-valuenow')).toBe('100');
       expect(counter().textContent).toBe('100%');
-      expect(text().textContent).toBe(DEFAULT_TEXT.loadingReady);
+      expect(text().textContent).toBe('Ready');
 
       const screen = document.getElementById('loading-screen')!;
       expect(screen.classList.contains('hidden')).toBe(false);
@@ -185,6 +204,45 @@ describe('LoadingService against a real DOM', () => {
       service.completeLoading();
       vi.advanceTimersByTime(340);
       expect(main().style.opacity).toBe('1');
+    });
+  });
+
+  describe('failLoading', () => {
+    it('states the failure, stops ticking and still hands the page over', () => {
+      service.hideMainContent();
+      service.startLoading();
+      service.failLoading('Site data unavailable.');
+
+      /* The notice goes in `.loading-text` because that is the role="status"
+         live region, and because the production bundle is built with
+         drop_console — the DOM is the only place a diagnostic survives. */
+      expect(text().textContent).toBe('Site data unavailable.');
+      // The progress interval is gone: nothing should keep animating
+      // towards a load that is not coming. Only the handover remains.
+      expect(vi.getTimerCount()).toBe(1);
+
+      const screen = document.getElementById('loading-screen')!;
+      vi.advanceTimersByTime(APP_CONFIG.FAILURE_NOTICE_TIME - 1);
+      expect(screen.classList.contains('hidden')).toBe(false);
+
+      vi.advanceTimersByTime(1);
+      expect(screen.classList.contains('hidden')).toBe(true);
+
+      vi.advanceTimersByTime(160);
+      /* What is behind the screen is the build-time prerender of the real
+         content, so the reader ends up on that page rather than stranded
+         behind a dead loading screen. */
+      expect(main().style.opacity).toBe('1');
+      expect(main().style.visibility).toBe('visible');
+    });
+
+    it('tolerates a page with none of the loading elements', () => {
+      document.body.innerHTML = '';
+      DOMUtils.clearCache();
+      expect(() => {
+        service.failLoading('nope');
+        vi.advanceTimersByTime(APP_CONFIG.FAILURE_NOTICE_TIME + 500);
+      }).not.toThrow();
     });
   });
 

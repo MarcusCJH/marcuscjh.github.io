@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { APP_CONFIG, CSS_CLASSES, DEFAULT_TEXT } from '../../lib/constants';
+import { APP_CONFIG, CSS_CLASSES } from '../../lib/constants';
 import { DOMUtils } from '../../lib/dom';
 import { initTimeline } from './index';
 import type { TimelineFilter, TimelineItem } from '../../types';
@@ -33,7 +33,16 @@ function buildFixture(): void {
   `;
 }
 
-const filters: TimelineFilter[] = [...DEFAULT_TEXT.filters];
+/* Fixtures, not the product's defaults: the filter row and the empty-state
+   line live under `config` in data.json and nowhere in the bundle. These
+   mirror what data.json ships so the assertions below read naturally. */
+const filters: TimelineFilter[] = [
+  { id: 'all', label: 'All' },
+  { id: 'work', label: 'Work', tag: 'work' },
+  { id: 'education', label: 'Education', tag: 'education' },
+  { id: 'certification', label: 'Certs', tag: 'certification' },
+];
+const emptyMessage = 'No entries match that filter.';
 
 const items: TimelineItem[] = [
   {
@@ -68,7 +77,7 @@ function run(overrides: Partial<Parameters<typeof initTimeline>[0]> = {}): {
   initTimeline({
     items,
     filters,
-    emptyMessage: DEFAULT_TEXT.emptyMessage,
+    emptyMessage,
     onOpenItem,
     ...overrides,
   });
@@ -272,9 +281,7 @@ describe('initTimeline', () => {
       clickFilter('education');
 
       expect(cards()).toHaveLength(0);
-      expect(document.querySelector('.timeline-empty')?.textContent).toBe(
-        DEFAULT_TEXT.emptyMessage
-      );
+      expect(document.querySelector('.timeline-empty')?.textContent).toBe(emptyMessage);
     });
 
     it('uses the configured empty message', () => {

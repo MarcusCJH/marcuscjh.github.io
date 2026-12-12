@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
-import { CSS_CLASSES, DEFAULT_TEXT } from '../../lib/constants';
+import { CSS_CLASSES } from '../../lib/constants';
 import { DOMUtils } from '../../lib/dom';
 import { closeModal, initModal, openModal, openResumeModal } from './index';
 import type { Config, ShowcaseProject, TimelineItem } from '../../types';
@@ -419,13 +419,15 @@ describe('modal dialog', () => {
       );
     });
 
-    it('uses the default resume title when none is configured', () => {
+    it('has no title of its own when data.json configures none', () => {
       openResumeModal({ ...baseConfig, resumeUrl: 'https://example.com/cv' });
 
-      expect(document.getElementById('modal-title')?.textContent).toBe(DEFAULT_TEXT.resumeTitle);
-      expect(document.querySelector('.modal-iframe')?.getAttribute('title')).toBe(
-        DEFAULT_TEXT.resumeTitle
-      );
+      /* `resumeTitle` in data.json is the only home for this label. The
+         bundle no longer carries a copy of it to fall back to, so an
+         unconfigured dialog is untitled rather than titled from a constant
+         that would drift from the file. */
+      expect(document.getElementById('modal-title')?.textContent).toBe('');
+      expect(document.querySelector('.modal-iframe')?.getAttribute('title')).toBe('');
     });
 
     it('uses the configured resume title', () => {

@@ -1,131 +1,38 @@
 /**
  * Build-time shapes for the data that drives SSG/SEO generation.
  *
- * These mirror `public/data.json` (the single source of truth for site
- * content) plus the JSON-LD / web-manifest documents produced from it.
- * They intentionally live outside `src/` because they describe the *build*
- * contract, not the runtime one.
+ * What the build *reads* is `public/data.json`, and that file is described
+ * once, in `../src/types/data.ts`. This file used to describe it a second
+ * time under its own names on the grounds that it was stating the *build*
+ * contract rather than the runtime one — but a single file read by both sides
+ * has a single shape, and the two copies had drifted on which fields were
+ * optional. What is genuinely build-only is everything below: the blog index
+ * the build joins in, and the JSON-LD / web-manifest / head-tag documents the
+ * build *writes*. Nothing at runtime produces those, so they stay here.
+ *
+ * The import goes build → app and never back: a type-only relative import,
+ * erased on compile, so no build code can reach the browser bundle. Data
+ * shapes not re-exported here are imported from `../src/types/data.ts`
+ * directly.
  */
 
+import type { PortfolioData, SEOConfig, SkillGroups } from '../src/types/data.ts';
+
+export type { ShowcaseProject } from '../src/types/data.ts';
+
 /* ------------------------------------------------------------------ *
- * data.json
+ * The content only the build has: the blog index, and the view of
+ * data.json it is joined onto
  * ------------------------------------------------------------------ */
 
-export interface SiteConfig {
-  name: string;
-  real_name?: string;
-  title: string;
-  subtitle: string;
-  summary?: string;
-  email?: string;
-  website?: string;
-}
-
-export interface SeoOpenGraphDefaults {
-  type?: string;
-}
-
-export interface SeoTwitterDefaults {
-  card?: string;
-}
-
-export interface SeoDefaults {
-  url?: string;
-  title?: string;
-  description?: string;
-  image?: string;
-  author?: string;
-  robots?: string;
-  openGraph?: SeoOpenGraphDefaults;
-  twitter?: SeoTwitterDefaults;
-}
-
-export interface SeoMeta {
-  title?: string;
-  description?: string;
-  themeColor?: string;
-  backgroundColor?: string;
-  robots?: string;
-  googlebot?: string;
-  bingbot?: string;
-}
-
-export interface SeoOpenGraph {
-  type?: string;
-  url?: string;
-  title?: string;
-  description?: string;
-  site_name?: string;
-  locale?: string;
-  image?: string;
-  imageWidth?: string;
-  imageHeight?: string;
-  imageType?: string;
-}
-
-export interface SeoTwitter {
-  card?: string;
-  url?: string;
-  title?: string;
-  description?: string;
-  image?: string;
-  creator?: string;
-  site?: string;
-}
-
-export interface SeoAlternateUrl {
-  href: string;
-  hreflang: string;
-}
-
-export interface SeoData {
-  defaults?: SeoDefaults;
-  meta?: SeoMeta;
-  openGraph?: SeoOpenGraph;
-  twitter?: SeoTwitter;
-  canonical?: string;
-  alternateUrls?: SeoAlternateUrl[];
-  googleSiteVerification?: string;
-}
-
-export interface SocialLink {
-  platform?: string;
-  name?: string;
-  icon?: string;
-  url: string;
-}
-
-export interface NavigationItem {
-  id: string;
-  enabled: boolean;
-  title: string;
-  icon?: string;
-}
-
-export interface ProjectLink {
+/** One row on the contact card: what it is, where it goes, what to call it. */
+export interface CardLink {
+  /** Row label, e.g. `LinkedIn`. */
   text: string;
+  /** Href, straight out of data.json. */
   url: string;
-}
-
-export interface ProjectVideo {
-  src: string;
-  type: string;
-}
-
-export interface ProjectModalContent {
-  title?: string;
-  description?: string;
-  image?: string;
-  video?: ProjectVideo;
-  links?: ProjectLink[];
-}
-
-export interface ShowcaseProject {
-  id: string;
-  title: string;
-  backgroundImage?: string;
-  technologies?: string[];
-  modalContent?: ProjectModalContent;
+  /** The destination as printed under the label, e.g. `github.com/MarcusCJH`. */
+  value: string;
 }
 
 export interface BlogLink {
@@ -134,7 +41,7 @@ export interface BlogLink {
 }
 
 export interface BlogPost {
-  /** URL slug: `/blog/<id>/`. Stable, so it lives in data.json. */
+  /** URL slug: `/blog/<id>/`. Stable, so the index carries it rather than deriving it. */
   id: string;
   title: string;
   /** Publication date as `YYYY-MM-DD`. */
@@ -151,26 +58,24 @@ export interface BlogPost {
   links?: BlogLink[];
 }
 
-export interface TimelineEntry {
-  category: string;
-  order: number;
-  startDate: string;
-  endDate?: string;
-  company: string;
-  title: string;
-}
-
-export type SkillGroups = Record<string, string[]>;
-
-export interface SiteData {
-  config: SiteConfig;
-  seo: SeoData;
-  social: SocialLink[];
-  navigation: NavigationItem[];
-  showcase: ShowcaseProject[];
-  blog: BlogPost[];
-  timeline: TimelineEntry[];
+/**
+ * Everything a generator reads: data.json plus the post list joined onto it
+ * by `loadSiteData`.
+ *
+ * The narrowings are not tidying. `seo` and `skills` are optional at runtime
+ * because every reader in the browser guards for them and keeps rendering
+ * without them; the build reads the file off disk and its generators index
+ * straight into both, so requiring them here is what makes those reads safe
+ * rather than optional-chained guesswork — a build that silently emitted
+ * empty metadata would be worse than one that stops. `blog` is not in
+ * data.json at all — see `BLOG_CONTENT_DIR` in
+ * `site-data.ts` for why the posts are kept out of it — so it exists only on
+ * this build-side view.
+ */
+export interface SiteData extends PortfolioData {
+  seo: SEOConfig;
   skills: SkillGroups;
+  blog: BlogPost[];
 }
 
 /* ------------------------------------------------------------------ *
@@ -255,7 +160,7 @@ export interface ProfilePageSchema {
   name: string;
   description: string;
   dateModified: string;
-  mainEntity: JsonLdRef;
+  mainEntity: PersonStubSchema;
   isPartOf: JsonLdRef;
 }
 
@@ -296,6 +201,9 @@ export interface BreadcrumbItemSchema {
   item: string;
 }
 
+/** A breadcrumb trail before it is numbered: the pages, in order. */
+export type BreadcrumbTrail = { name: string; item: string }[];
+
 export interface BreadcrumbListSchema {
   '@type': 'BreadcrumbList';
   itemListElement: BreadcrumbItemSchema[];
@@ -333,6 +241,19 @@ export interface PageGraphSchema<Entity> {
 }
 
 export type ProjectPageSchema = PageGraphSchema<ProjectEntitySchema>;
+
+/** The `/card/` page: a contact page about the site owner. */
+export interface ContactPageEntitySchema {
+  '@type': 'ContactPage';
+  '@id': string;
+  name: string;
+  description: string;
+  url: string;
+  mainEntityOfPage: string;
+  about: PersonStubSchema;
+}
+
+export type CardPageSchema = PageGraphSchema<ContactPageEntitySchema>;
 
 export interface BlogPostingSchema {
   '@type': 'BlogPosting';

@@ -37,6 +37,15 @@ export interface StandalonePageOptions extends SiteContext {
   backText: string;
   /** Pre-rendered inner HTML of `<main>`. */
   main: string;
+  /**
+   * Whether to close the page with the name-and-address footer. Default true.
+   *
+   * The contact card turns it off: there the name is the heading and the
+   * address is the first row, so the footer is the page saying both twice.
+   * Declared here rather than hidden in CSS so one file decides what the
+   * document contains.
+   */
+  footer?: boolean;
 }
 
 /**
@@ -67,6 +76,10 @@ export function renderStandalonePage(options: StandalonePageOptions): string {
   const footerEmail = options.email
     ? `<a href="mailto:${escapeHtml(options.email)}">${escapeHtml(options.email)}</a>`
     : '';
+  const footerMarkup =
+    options.footer === false
+      ? ''
+      : `    <footer class="doc-footer shell"><span>${escapeHtml(options.authorName)}</span>${footerEmail}</footer>`;
 
   return `<!doctype html>
 <html lang="${escapeHtml(options.lang)}">
@@ -107,7 +120,7 @@ ${robotsTag}
     <main id="main" class="doc-main">
       ${options.main}
     </main>
-    <footer class="doc-footer shell"><span>${escapeHtml(options.authorName)}</span>${footerEmail}</footer>
+${footerMarkup}
   </body>
 </html>`;
 }

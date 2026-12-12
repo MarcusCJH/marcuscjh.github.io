@@ -106,4 +106,13 @@ describe('renderStandalonePage', () => {
       '<footer class="doc-footer shell"><span>Ada O&#39;Hara</span></footer>'
     );
   });
+
+  // The contact card closes on its own, so the shell leaves the footer out
+  // rather than emitting it for a stylesheet to hide.
+  it('omits the footer entirely when a page asks for none', () => {
+    const html = renderStandalonePage(options({ footer: false }));
+    expect(html).not.toContain('doc-footer');
+    expect(html).not.toContain('mailto:');
+    expect(html).toContain('</main>');
+  });
 });

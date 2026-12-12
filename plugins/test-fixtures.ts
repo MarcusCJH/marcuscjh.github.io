@@ -18,6 +18,7 @@ export function createSiteData(): SiteData {
       summary: 'Summary with & and <angle> brackets.',
       email: 'ada@example.com',
       website: 'https://fallback.example.com',
+      resumeUrl: 'https://resume.example.com/ada',
     },
     seo: {
       defaults: {
@@ -52,7 +53,7 @@ export function createSiteData(): SiteData {
     social: [
       { platform: 'LinkedIn', url: 'https://linkedin.example.com/in/ada' },
       { platform: 'Email', url: 'mailto:ada@example.com' },
-      { name: 'Medium', url: 'https://medium.example.com/@ada' },
+      { platform: 'Medium', url: 'https://medium.example.com/@ada' },
     ],
     navigation: [
       { id: 'home', enabled: true, title: 'home' },

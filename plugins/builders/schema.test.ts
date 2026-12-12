@@ -140,7 +140,11 @@ describe('buildProfilePageSchema', () => {
       name: 'Meta Title',
       description: 'Meta description',
       dateModified: '2026-11-08T00:00:00.000Z',
-      mainEntity: { '@id': 'https://example.com/#person' },
+      mainEntity: {
+        '@type': 'Person',
+        '@id': 'https://example.com/#person',
+        name: 'Ada "A&B" O\'Hara',
+      },
       isPartOf: { '@id': 'https://example.com/#website' },
     });
   });

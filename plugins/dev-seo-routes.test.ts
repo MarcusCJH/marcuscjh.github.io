@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderManifest } from './builders/manifest.ts';
 import { buildSitemap } from './builders/sitemap.ts';
 import { devSeoRoutesPlugin } from './dev-seo-routes.ts';
+import { renderErrorPage } from './builders/error-page.ts';
 import { dataModifiedDate, loadSiteData } from './site-data.ts';
 import { hookFunction } from './test-fixtures.ts';
 
@@ -98,6 +99,32 @@ describe('devSeoRoutesPlugin', () => {
     );
   });
 
+  describe('contact card', () => {
+    const route = (url: string) => {
+      const res = fakeResponse();
+      const next = vi.fn();
+      install()[0]!.handler({ url }, res, next);
+      return { res, next };
+    };
+
+    // The QR code on the printed card has no trailing slash, so the
+    // unslashed spelling has to work here as it does on GitHub Pages.
+    it.each(['/card', '/card/', '/card/?utm=print'])('serves %s', url => {
+      const { res, next } = route(url);
+      expect(next).not.toHaveBeenCalled();
+      const body = bodyOf(res);
+      expect(body.startsWith('<!doctype html>')).toBe(true);
+      expect(body).toContain('<link rel="stylesheet" href="/src/styles/style.css">');
+      expect(body).toContain('<a class="card-save" href="/contact.vcf">Save contact</a>');
+    });
+
+    it('passes a deeper path under /card through', () => {
+      const { res, next } = route('/card/extra/');
+      expect(next).toHaveBeenCalledTimes(1);
+      expect(res.end).not.toHaveBeenCalled();
+    });
+  });
+
   it('serves the manifest as JSON', () => {
     const res = fakeResponse();
     install()[1]!.handler({}, res, vi.fn());
@@ -110,5 +137,28 @@ describe('devSeoRoutesPlugin', () => {
     install()[2]!.handler({}, res, vi.fn());
     expect(res.setHeader).toHaveBeenCalledWith('Content-Type', 'application/xml');
     expect(bodyOf(res)).toBe(buildSitemap(loadSiteData(), dataModifiedDate()));
+  });
+  describe('the error page', () => {
+    const route = (url: string) => {
+      const res = fakeResponse();
+      const next = vi.fn();
+      install()[0]!.handler({ url }, res, next);
+      return { res, next };
+    };
+
+    // It used to sit in publicDir, where the dev server served it for free.
+    // Now that it is generated, this route is the only way to preview it
+    // without a build.
+    it('serves the generated 404 page', () => {
+      const { res, next } = route('/404.html');
+
+      expect(next).not.toHaveBeenCalled();
+      expect(res.setHeader).toHaveBeenCalledWith('Content-Type', 'text/html; charset=utf-8');
+      expect(bodyOf(res)).toBe(renderErrorPage(loadSiteData()));
+    });
+
+    it('passes anything else through', () => {
+      expect(route('/not-404.html').next).toHaveBeenCalled();
+    });
   });
 });

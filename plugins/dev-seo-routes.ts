@@ -4,6 +4,8 @@ import { renderManifest } from './builders/manifest.ts';
 import { renderProjectPage } from './builders/project-page.ts';
 import { buildSitemap } from './builders/sitemap.ts';
 import { renderBlogIndex, renderBlogPost } from './builders/blog-page.ts';
+import { renderCardPage } from './builders/card-page.ts';
+import { ERROR_PAGE_FILE, renderErrorPage } from './builders/error-page.ts';
 import { dataModifiedDate, dataModifiedIso, loadPostBody, loadSiteData } from './site-data.ts';
 
 /** Dev-server source path of the stylesheet the generated pages link. */
@@ -21,9 +23,9 @@ function sendHtml(res: ServerResponse, body: string): void {
 }
 
 /**
- * Serves the build-time generated routes (`/projects/<id>/`, `/blog/`,
- * `/blog/<id>/`, `/manifest.json`, `/sitemap.xml`) from the dev server so
- * they can be previewed without a build.
+ * Serves the build-time generated routes (`/card/`, `/projects/<id>/`,
+ * `/blog/`, `/blog/<id>/`, `/404.html`, `/manifest.json`, `/sitemap.xml`)
+ * from the dev server so they can be previewed without a build.
  *
  * data.json is re-read per request, so editing content shows up on a reload
  * rather than needing the server restarted.
@@ -35,11 +37,29 @@ export function devSeoRoutesPlugin(): Plugin {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const pathname = (req.url ?? '').replace(/[?#].*$/, '');
-        if (!/^\/(projects|blog)(\/|$)/.test(pathname)) {
+
+        // The error page is generated now rather than sitting in publicDir,
+        // so the dev server has to serve it like the other generated pages
+        // or it would be previewable only after a build. It takes no
+        // `cssHref`: the page carries its own inlined styles, because it has
+        // to render on a path where no bundle has loaded.
+        if (pathname === `/${ERROR_PAGE_FILE}`) {
+          sendHtml(res, renderErrorPage(loadSiteData()));
+          return;
+        }
+
+        if (!/^\/(projects|blog|card)(\/|$)/.test(pathname)) {
           next();
           return;
         }
         const data = loadSiteData();
+
+        // Both spellings, because the QR code's URL has no trailing slash
+        // and GitHub Pages is the only thing that redirects one to the other.
+        if (pathname === '/card' || pathname === '/card/') {
+          sendHtml(res, renderCardPage({ data, cssHref: DEV_CSS_HREF }));
+          return;
+        }
 
         if (pathname === '/blog' || pathname === '/blog/') {
           sendHtml(res, renderBlogIndex({ data, cssHref: DEV_CSS_HREF }));

@@ -33,4 +33,8 @@ describe('sitemapPlugin', () => {
       data.showcase.length + data.blog.length + 2
     );
   });
+
+  it('leaves /card/ out: it is a utility page, not content', () => {
+    expect(buildSitemap(loadSiteData(), '2000-01-01')).not.toContain('/card');
+  });
 });

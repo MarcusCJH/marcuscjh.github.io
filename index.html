@@ -119,28 +119,41 @@
             </div>
           </div>
 
-          <button class="scroll-arrow" type="button" aria-label="Scroll to timeline">scroll</button>
+          <!--
+            From here down, every label written out in full — this button's
+            "scroll", the section titles and notes, the search aria-label and
+            placeholder, the drag hint — is the pre-JS paint, not duplication
+            to tidy away. The build fills the *empty* placeholders in this
+            file from data.json (plugins/builders/static-content.ts) but does
+            not touch these, so what is written here is what is served;
+            src/features/copy overwrites them from config once data.json has
+            loaded. Blank them and the page ships with empty headings and an
+            unlabelled search field to crawlers and to readers without
+            JavaScript. Collapsing them onto data.json means teaching the
+            build to replace them, not deleting them here.
+          -->
+          <button
+            class="scroll-arrow"
+            type="button"
+            aria-label="Scroll to timeline"
+            data-copy="scrollCue"
+          ></button>
         </section>
 
         <section class="content-section shell" id="timeline-section">
           <header class="section-header">
-            <h2 class="section-title">timeline</h2>
-            <p class="section-note">work · education · certification</p>
+            <h2 class="section-title" data-copy="sections.timeline.title"></h2>
+            <p class="section-note" data-copy="sections.timeline.note"></p>
           </header>
           <div class="timeline-container">
             <div class="timeline-search">
-              <input
-                type="search"
-                id="timeline-search"
-                aria-label="Search timeline entries"
-                placeholder="Search entries — e.g. Accenture, AWS"
-              />
+              <input type="search" id="timeline-search" />
             </div>
             <div class="timeline-controls">
               <div class="timeline-filters" role="group" aria-label="Filter timeline by category">
                 <!-- Filter buttons are generated from data.json ui.timeline.filters -->
               </div>
-              <p class="timeline-hint" aria-hidden="true">drag &middot; scroll &rarr;</p>
+              <p class="timeline-hint" aria-hidden="true" data-copy="dragHint"></p>
             </div>
             <div class="timeline-wrapper" id="timeline-wrapper">
               <div class="timeline-track">
@@ -156,8 +169,8 @@
 
         <section class="content-section shell" id="showcase-section">
           <header class="section-header">
-            <h2 class="section-title">projects</h2>
-            <p class="section-note">selected work</p>
+            <h2 class="section-title" data-copy="sections.showcase.title"></h2>
+            <p class="section-note" data-copy="sections.showcase.note"></p>
           </header>
           <div class="showcase-grid" id="showcase-grid">
             <!-- Projects are loaded from data.json -->
@@ -165,7 +178,7 @@
         </section>
         <section class="content-section shell" id="blog-section">
           <header class="section-header">
-            <h2 class="section-title">blog</h2>
+            <h2 class="section-title" data-copy="sections.blog.title"></h2>
           </header>
           <ol class="blog-feed" id="blog-grid">
             <!-- Posts are loaded from data.json -->
@@ -226,7 +239,16 @@
           <div class="loading-progress" id="loading-progress"></div>
         </div>
         <div class="loading-footer">
-          <p class="loading-text" role="status" aria-live="polite">Initializing</p>
+          <!--
+            Empty on purpose, unlike the labels above: config.loadingMessages
+            in data.json is the only home for this copy and the service
+            writes it here as soon as that resolves. A literal would be a
+            second copy of the same string earning nothing, because the
+            noscript rule at the top of the body removes the whole loading
+            screen for readers without JavaScript and for crawlers — so this
+            line has no pre-JS paint to protect.
+          -->
+          <p class="loading-text" role="status" aria-live="polite"></p>
           <p class="loading-index" aria-hidden="true">SYS.READY</p>
         </div>
       </div>

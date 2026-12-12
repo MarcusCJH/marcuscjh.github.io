@@ -1,7 +1,7 @@
 {
   "name": "marcus-chan-portfolio",
   "version": "3.0.0",
-  "description": "Modern portfolio website for Marcus Chan - Lead Full Stack Engineer & Cloud Architect. Built with Vite, featuring responsive design, interactive timeline, and project showcase.",
+  "description": "Modern portfolio website for Marcus Chan - Lead Software Engineer & Cloud Architect. Built with Vite, featuring responsive design, interactive timeline, and project showcase.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "clean": "rimraf dist",
     "sync:blog": "node scripts/sync-blog.mjs",
+    "sync:card": "python scripts/sync_card.py",
     "lint": "node -r ./scripts/eslint-ts6.cjs ./node_modules/eslint/bin/eslint.js src plugins --fix",
     "lint:check": "node -r ./scripts/eslint-ts6.cjs ./node_modules/eslint/bin/eslint.js src plugins",
     "format": "prettier --write src plugins",

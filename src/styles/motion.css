@@ -75,7 +75,8 @@
     }
 
     .showcase-media,
-    .showcase-card:hover .showcase-media {
+    .showcase-card:hover .showcase-media,
+    .card-save:active {
       scale: 1;
     }
   }

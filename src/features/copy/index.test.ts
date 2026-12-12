@@ -3,29 +3,32 @@ import { applyCopy } from './index';
 import type { Config } from '../../types';
 
 /**
- * Minimal slice of index.html: the section headers whose copy `applyCopy`
- * overwrites, plus the scroll cue, the drag hint and the search field.
+ * Minimal slice of index.html *as the build serves it*: every copy slot
+ * carries its `data-copy` path and the text the build already resolved from
+ * data.json. That is what `applyCopy` actually runs against, so the
+ * "default survives" cases below assert the prerendered words are kept
+ * rather than blanked.
  */
 function buildFixture(): void {
   document.body.innerHTML = `
     <section id="timeline-section">
       <header class="section-header">
-        <h2 class="section-title">timeline</h2>
-        <p class="section-note">work · education · certification</p>
+        <h2 class="section-title" data-copy="sections.timeline.title">timeline</h2>
+        <p class="section-note" data-copy="sections.timeline.note">work · education · certification</p>
       </header>
       <div class="timeline-search">
         <input type="search" id="timeline-search" aria-label="Search timeline entries"
                placeholder="Search entries — e.g. Accenture, AWS" />
       </div>
-      <p class="timeline-hint" aria-hidden="true">drag · scroll →</p>
+      <p class="timeline-hint" aria-hidden="true" data-copy="dragHint">drag · scroll →</p>
     </section>
     <section id="showcase-section">
       <header class="section-header">
-        <h2 class="section-title">projects</h2>
-        <p class="section-note">selected work</p>
+        <h2 class="section-title" data-copy="sections.showcase.title">projects</h2>
+        <p class="section-note" data-copy="sections.showcase.note">selected work</p>
       </header>
     </section>
-    <button class="scroll-arrow" type="button" aria-label="Scroll to timeline">scroll</button>
+    <button class="scroll-arrow" type="button" aria-label="Scroll to timeline" data-copy="scrollCue">scroll</button>
   `;
 }
 

@@ -7,6 +7,14 @@ export const APP_CONFIG = {
    * pushes Largest Contentful Paint out by however long it runs.
    */
   MIN_LOADING_TIME: 400,
+  /**
+   * How long the loading screen holds a failure notice before handing the
+   * page over. Long enough to read one line, and no longer: what is behind
+   * the screen is the build-time prerender of the real content, so keeping
+   * the reader in front of the notice buys nothing. Only reached when
+   * data.json could not be fetched.
+   */
+  FAILURE_NOTICE_TIME: 1600,
   LOADING_UPDATE_INTERVAL: 60,
   ANIMATION_DELAY: 90,
   DEBOUNCE_DELAY: 10,
@@ -34,29 +42,18 @@ export const APP_CONFIG = {
   },
 } as const;
 
-/**
- * Fallback copy. Keys mirror the label fields on `config` in data.json, so
- * there is no mapping layer between the two — a field is either supplied
- * there or taken from here.
+/*
+ * There is no DEFAULT_TEXT here any more.
+ *
+ * It held `emptyMessage`, `resumeTitle`, `loadingMessages`, `loadingReady`
+ * and `filters`, every one of them byte-identical to the same field under
+ * `config` in data.json. A fallback that equals its source is not a
+ * fallback, it is a copy with a second place to edit: the next change to
+ * data.json would have left the bundle disagreeing with it and nothing
+ * would have failed. data.json is the one home for user-facing copy; a
+ * label that is absent there is simply not rendered, and the DOM keeps
+ * whatever index.html painted rather than being blanked.
  */
-export const DEFAULT_TEXT = {
-  emptyMessage: 'No entries match that filter.',
-  resumeTitle: 'Resume / CV',
-  loadingMessages: [
-    'Initializing',
-    'Fetching data',
-    'Building sections',
-    'Laying out',
-    'Almost there',
-  ],
-  loadingReady: 'Ready',
-  filters: [
-    { id: 'all', label: 'All' },
-    { id: 'work', label: 'Work', tag: 'work' },
-    { id: 'education', label: 'Education', tag: 'education' },
-    { id: 'certification', label: 'Certs', tag: 'certification' },
-  ],
-} as const;
 
 export const CSS_CLASSES = {
   ACTIVE: 'active',

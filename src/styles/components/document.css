@@ -23,6 +23,9 @@
     --doc-pad: clamp(var(--s-4), 5vw, var(--s-9));
   }
 
+  /* `.card-page` sets its own, tighter, in components/card.css: a name card
+     read at arm's length wants less air around it than an article does. */
+
   /* -- chrome -------------------------------------------------------------- */
   .doc-nav {
     position: sticky;
@@ -82,6 +85,12 @@
   .doc-main {
     display: block;
     padding-block: var(--s-7) var(--s-9);
+    /* `.field` is fixed at z-index 0, so it paints over the background of
+       anything left in the normal flow. `.main-container` already takes this
+       pair on the home page; the standalone pages have no such wrapper, so
+       their `<main>` takes it instead. */
+    position: relative;
+    z-index: 1;
   }
 
   .doc-footer {
@@ -240,7 +249,7 @@
     font-stretch: 88%;
   }
 
-  /* An outbound link, on either page type. */
+  /* An outbound link, on either document page type. */
   .case-study-link,
   .blog-link {
     display: flex;

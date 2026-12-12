@@ -1,0 +1,184 @@
+@layer components {
+  /* -- contact card -------------------------------------------------------
+     `/card/`: the page behind the QR code on the printed name card.
+
+     Modelled on the iOS contact sheet, because that is the thing the page is
+     standing in for. Someone points a camera at a piece of paper and lands
+     here on the way to adding a contact; if the page already looks like the
+     screen they are heading to, there is nothing to learn. So: a round
+     portrait, the name under it, one prominent action, and the details in an
+     inset grouped list — a rounded surface holding two-line cells, each with
+     a quiet label over its value, divided by hairlines that start at the
+     text rather than the card edge.
+
+     Two things are borrowed and one is not. The structure and the shape are
+     Apple's. The palette and the type are this site's: ink instead of system
+     grey, Archivo and JetBrains Mono instead of SF, and the single acid
+     accent spent on the one button rather than tinting every row the way
+     iOS tints its own. Rounded corners are local to this page — the rest of
+     the site is square on purpose, and `--r-1` is left alone.
+
+     No script runs here and none is needed: it is an image and six links. */
+  .card-page {
+    /* The grouped-list corner. Scoped here so the site's own sharp corners
+       are untouched. */
+    --ios-r: 14px;
+    /* Leading inset of a cell's content, and where its hairline starts. */
+    --cell-pad: var(--s-4);
+    --doc-pad: clamp(var(--s-4), 5vw, var(--s-7));
+    /* Lets the card take the middle of whatever is left below the bar.
+       `body` is already `min-height: 100svh` from base.css. */
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* The page inset lives here, on the container, the way every block in
+     document.css takes it. Putting it on the card as a margin instead made
+     the card's margin box wider than the grid area it is centred in, which
+     cancelled the inset outright below 24rem — the phone widths this page
+     exists for. */
+  .card-page .doc-main {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: var(--s-6) var(--doc-pad) var(--s-7);
+  }
+
+  .contact-card {
+    width: 100%;
+    max-width: 24rem;
+  }
+
+  /* -- the head -----------------------------------------------------------
+     Centred, which the rest of this site never is: a contact sheet is the
+     one screen where the person is the content and the page is a frame
+     around them. */
+  .card-head {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    margin-bottom: var(--s-7);
+  }
+
+  .card-avatar {
+    width: clamp(6.5rem, 30vw, 8.5rem);
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 50%;
+    background: var(--ink-800);
+    margin-bottom: var(--s-5);
+  }
+
+  .card-head h1 {
+    font-size: clamp(1.75rem, 1.5rem + 1.4vw, 2.25rem);
+  }
+
+  .card-role {
+    margin-top: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    line-height: 1.45;
+    color: var(--fg-muted);
+  }
+
+  /* -- the action ---------------------------------------------------------
+     The page's reason to exist, and the only acid on it. 52px rather than
+     the 44px floor: it is aimed at with one thumb, often one-handed. */
+  .card-save {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 52px;
+    padding: var(--s-4) var(--s-5);
+    border-radius: var(--ios-r);
+    background: var(--acid);
+    color: var(--on-acid);
+    font-size: var(--step-0);
+    font-weight: 600;
+    transition:
+      background-color var(--dur-1) var(--ease-out),
+      scale var(--dur-1) var(--ease-out);
+  }
+
+  .card-save:hover {
+    background: color-mix(in oklab, var(--acid) 88%, var(--ink-900));
+  }
+
+  /* The press, which on a touch screen is the only feedback there is. */
+  .card-save:active {
+    background: color-mix(in oklab, var(--acid) 76%, var(--ink-900));
+    scale: 0.985;
+  }
+
+  /* -- the grouped list ---------------------------------------------------
+     One rounded surface, not five. The cells are two lines each — the field
+     name, then the destination — which is what a contact sheet shows and
+     what a printed card prints. Every row stays in this tab: the visitor
+     arrived from a camera, so the back button is the whole of their
+     navigation, and a new tab is hardest to notice and hardest to escape on
+     a phone. Keeping the default leaves nothing to warn anyone about. */
+  .card-links {
+    display: grid;
+    margin-top: var(--s-7);
+    border-radius: var(--ios-r);
+    background: var(--ink-800);
+    /* Clips the first and last cells to the group's corners. */
+    overflow: hidden;
+  }
+
+  .card-link {
+    position: relative;
+    display: grid;
+    min-height: 58px;
+    align-content: center;
+    padding: var(--s-3) var(--cell-pad);
+    color: var(--fg);
+    transition:
+      background-color var(--dur-1) var(--ease-out),
+      color var(--dur-1) var(--ease-out);
+  }
+
+  /* Inset at the leading edge, as a grouped table's separators are: the rule
+     lines up with the text it divides instead of cutting the card in half. */
+  .card-link + .card-link::before {
+    content: '';
+    position: absolute;
+    left: var(--cell-pad);
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .card-link-label {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.04em;
+    color: var(--fg-faint);
+  }
+
+  .card-link-value {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  /* iOS fills the whole cell while a finger is on it. Value, not colour —
+     the accent is spent on the button, and a list of five lime URLs would
+     be the loudest thing on a page whose point is a face. */
+  .card-link:hover,
+  .card-link:active {
+    background: var(--ink-700);
+    color: var(--acid);
+  }
+
+  /* The group clips its end cells, which would take the ring and the dark
+     halo base.css paints outside it with them. Drawn inside the cell instead;
+     acid on --ink-800 carries on its own. */
+  .card-link:focus-visible {
+    outline-offset: -3px;
+    box-shadow: none;
+  }
+}

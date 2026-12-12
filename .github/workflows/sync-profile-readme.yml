@@ -6,6 +6,8 @@ on:
     paths:
       - public/data.json
       - scripts/generate_readme.py
+      # The identity resolver both Python sync scripts import.
+      - scripts/portfolio_data.py
       - .github/workflows/sync-profile-readme.yml
   workflow_dispatch:
   schedule:
