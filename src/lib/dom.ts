@@ -37,13 +37,6 @@ export class DOMUtils {
   static clearCache(): void {
     this.cachedElements.clear();
   }
-
-  /**
-   * Remove specific element from cache
-   */
-  static removeFromCache(id: string): void {
-    this.cachedElements.delete(id);
-  }
 }
 
 /**

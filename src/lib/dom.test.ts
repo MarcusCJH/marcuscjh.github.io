@@ -83,24 +83,6 @@ describe('DOMUtils cache management', () => {
     expect(second).toBe(document.getElementById('cached'));
   });
 
-  it('removeFromCache evicts only the named id', () => {
-    document.body.innerHTML = '<div id="a"></div><div id="b"></div>';
-    DOMUtils.getElement('a');
-    DOMUtils.getElement('b');
-
-    /* Both elements are still connected, so eviction is observed through
-       whether the next call re-queries the document rather than through
-       identity. */
-    const lookup = vi.spyOn(document, 'getElementById');
-    DOMUtils.removeFromCache('a');
-    DOMUtils.getElement('a');
-    DOMUtils.getElement('b');
-
-    expect(lookup).toHaveBeenCalledTimes(1);
-    expect(lookup).toHaveBeenCalledWith('a');
-    lookup.mockRestore();
-  });
-
   it('getElements returns every match', () => {
     document.body.innerHTML = '<i class="x"></i><i class="x"></i>';
     expect(DOMUtils.getElements('.x')).toHaveLength(2);

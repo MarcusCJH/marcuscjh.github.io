@@ -41,8 +41,9 @@ Deployment to GitHub Pages happens automatically via GitHub Actions on push to `
 │   │                         #   auto-escaping markup template tag
 │   ├── styles/               # Cascade-layered CSS: one entry file + partials
 │   └── test/setup.ts         # Shared Vitest setup
-├── plugins/                  # Build-time Vite plugins: sitemap, web manifest,
-│                             #   JSON-LD, prerendered per-project pages
+├── plugins/                  # Build-time Vite plugins: the data-driven <head>,
+│                             #   and one catalogue of generated documents —
+│                             #   prerendered pages, sitemap, manifest, 404
 ├── public/data.json          # Site content & configuration
 └── .github/workflows/        # CI/CD automation
 ```

@@ -1,26 +1,8 @@
 import { defineConfig } from 'vite';
-import {
-  devSeoRoutesPlugin,
-  projectPagesPlugin,
-  seoHeadPlugin,
-  sitemapPlugin,
-  webManifestPlugin,
-  blogPagesPlugin,
-  cardPagePlugin,
-  errorPagePlugin,
-} from './plugins/index.ts';
+import { seoHeadPlugin, siteDocumentsPlugin } from './plugins/index.ts';
 
 export default defineConfig({
-  plugins: [
-    seoHeadPlugin(),
-    webManifestPlugin(),
-    sitemapPlugin(),
-    projectPagesPlugin(),
-    blogPagesPlugin(),
-    cardPagePlugin(),
-    errorPagePlugin(),
-    devSeoRoutesPlugin(),
-  ],
+  plugins: [seoHeadPlugin(), siteDocumentsPlugin()],
   base: '/',
   build: {
     outDir: 'dist',
