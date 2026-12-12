@@ -8,6 +8,7 @@
 *.gif binary
 *.ico binary
 *.woff2 binary
+*.vcf -text
 
 # SVG is text, so it is normalised to LF like source files
 *.svg text
