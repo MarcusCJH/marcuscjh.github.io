@@ -1,7 +1,8 @@
 {
   "_comment": "This file controls all content and navigation for the portfolio website. Simply modify values here to update the site.",
   "_instructions": {
-    "config": "Personal information, typed messages, resume settings, and every user-facing label (sections, filters, search, hints, loading). Omit a label to use its default",
+    "config": "config.title is the one job title on the site: the hero, the /card role line, the vCard TITLE, the page <title> and the JSON-LD all read it. Personal information, typed messages, resume settings, and every user-facing label (sections, filters, search, hints, loading). This file is the only place those labels are written: index.html marks each slot with a data-copy path and holds no copy of its own, so an omitted label simply renders empty rather than falling back to a second spelling. The one exception is the timeline search field's accessible name, which keeps a generic floor in the build so the input is never unlabelled",
+    "config.card": "The /card contact page and the vCard it hands out. Everything both of them show is resolved from this file: the role from config.title, the links from config.website, config.resumeUrl and social, the portrait and the vCard's embedded photo from card.photo.source. After changing any of it run `npm run sync:card`, which rewrites public/contact.vcf and the cropped portrait and is what CI runs too",
     "seo": "Configure SEO meta tags, Open Graph, Twitter cards, canonical URL, and Google verification",
     "navigation": "Set 'enabled: false' to hide sections and navigation items",
     "social": "Add/remove social media links",
@@ -12,9 +13,9 @@
   "config": {
     "name": "marcus.cjh",
     "real_name": "Marcus Chan",
-    "title": "Lead Full Stack Engineer & Cloud Architect",
+    "title": "Lead Software Engineer & Cloud Architect",
     "subtitle": "Building scalable, cloud-native systems",
-    "summary": "Lead Full Stack Engineer and Cloud Architect with 8+ years delivering scalable, cloud-native solutions across financial services, public sector, healthcare, and aviation. I lead engineering teams, set technical direction, and turn complex business requirements into production-ready systems. Certified across AWS, Alibaba Cloud, Google Cloud, data engineering, and infrastructure automation, with hands-on experience in serverless architecture, DevOps, and enterprise application development.",
+    "summary": "Lead Software Engineer and Cloud Architect with 8+ years delivering scalable, cloud-native solutions across financial services, public sector, healthcare, and aviation. I lead engineering teams, set technical direction, and turn complex business requirements into production-ready systems. Certified across AWS, Alibaba Cloud, Google Cloud, data engineering, and infrastructure automation, with hands-on experience in serverless architecture, DevOps, and enterprise application development.",
     "email": "marcuschanjh@gmail.com",
     "website": "https://marcuscjh.com",
     "typedMessages": [
@@ -26,6 +27,15 @@
     ],
     "cvDriveId": "16eXxJWLCsUib7gZKX48jhT85myOxqh0_",
     "resumeUrl": "https://www.marcuscjh.com/marcuscjh-resume",
+    "card": {
+      "location": "Singapore",
+      "photo": {
+        "source": "https://raw.githubusercontent.com/MarcusCJH/marcuscjh-resume/master/src/assets/photo.jpg",
+        "file": "marcus-chan.webp",
+        "size": 400,
+        "alt": "Marcus Chan, smiling, in a black T-shirt against a plain light background"
+      }
+    },
     "sections": {
       "timeline": {
         "title": "timeline",
@@ -34,6 +44,9 @@
       "showcase": {
         "title": "projects",
         "note": "selected work"
+      },
+      "blog": {
+        "title": "blog"
       }
     },
     "scrollCue": "scroll",
@@ -75,8 +88,7 @@
   "seo": {
     "defaults": {
       "url": "https://marcuscjh.com/",
-      "title": "Marcus Chan | Lead Full Stack Engineer & Cloud Architect",
-      "description": "Lead Full Stack Engineer and Cloud Architect in Singapore, building cloud-native systems and leading enterprise delivery across AWS, Google Cloud, and Alibaba Cloud.",
+      "description": "Lead Software Engineer and Cloud Architect in Singapore, building cloud-native systems and leading enterprise delivery across AWS, Google Cloud, and Alibaba Cloud.",
       "image": "https://marcuscjh.com/showcase/marcuscjh/marcuscjh-bg.PNG",
       "author": "Marcus Chan",
       "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
@@ -88,8 +100,6 @@
       }
     },
     "meta": {
-      "title": "Marcus Chan | Lead Full Stack Engineer & Cloud Architect",
-      "description": "Lead Full Stack Engineer and Cloud Architect in Singapore, building cloud-native systems and leading enterprise delivery across AWS, Google Cloud, and Alibaba Cloud.",
       "themeColor": "#c6f24e",
       "backgroundColor": "#08090a",
       "googlebot": "index, follow",

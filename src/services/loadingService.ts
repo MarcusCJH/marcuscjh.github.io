@@ -1,6 +1,6 @@
 // Loading service for managing loading states
 import { DOMUtils } from '@/lib/dom';
-import { APP_CONFIG, DEFAULT_TEXT, SELECTORS } from '@/lib/constants';
+import { APP_CONFIG, SELECTORS } from '@/lib/constants';
 
 export interface LoadingState {
   progress: number;
@@ -11,21 +11,31 @@ export interface LoadingState {
 
 export class LoadingService {
   private static instance: LoadingService;
-  private readyMessage: string = DEFAULT_TEXT.loadingReady;
+  /*
+   * The progress copy starts empty: data.json is its only home, so until
+   * that has loaded there is nothing to show and nothing in the bundle
+   * pretending otherwise. Every write to the DOM below is guarded on having
+   * real copy, so an absent label leaves the line as it was rather than
+   * blanking it.
+   */
+  private readyMessage = '';
   private state: LoadingState = {
     progress: 0,
     messages: [],
     currentMessageIndex: 0,
   };
 
-  private constructor() {
-    this.state.messages = [...DEFAULT_TEXT.loadingMessages];
-  }
+  private constructor() {}
 
-  /** Replace the progress copy once data.json has loaded. */
+  /** Supply the progress copy once data.json has loaded. */
   public setMessages(messages?: string[], ready?: string): void {
     if (messages?.length) {
       this.state.messages = [...messages];
+      /* Paint the rung the ladder is on now. Nothing could have shown it
+         earlier — the copy only exists from this call on — and
+         `updateLoadingMessage` only ever moves forwards, so without this
+         the first message would be skipped entirely. */
+      this.paintMessage(this.state.currentMessageIndex);
     }
     if (ready) {
       this.readyMessage = ready;
@@ -68,9 +78,7 @@ export class LoadingService {
     this.state.currentMessageIndex = 0;
 
     // Update initial loading text
-    if (loadingText) {
-      loadingText.textContent = this.state.messages[0] ?? '';
-    }
+    this.paintMessage(0);
     if (loadingCounter) {
       loadingCounter.textContent = '00%';
     }
@@ -109,6 +117,21 @@ export class LoadingService {
   }
 
   /**
+   * Show the message at `index`, if there is one.
+   *
+   * Silent when the ladder has no copy for that rung, which is the state the
+   * service boots in — the alternative, writing `''`, would swap the line
+   * index.html painted for an empty row in front of first paint.
+   */
+  private paintMessage(index: number): void {
+    const message = this.state.messages[index];
+    const loadingText = document.querySelector<HTMLElement>(SELECTORS.LOADING_TEXT);
+    if (loadingText && message) {
+      loadingText.textContent = message;
+    }
+  }
+
+  /**
    * Update loading message based on progress
    */
   private updateLoadingMessage(loadingText: HTMLElement | null): void {
@@ -141,10 +164,8 @@ export class LoadingService {
    */
   public completeLoading(): void {
     const progressBar = DOMUtils.getElement('loading-progress') as HTMLElement;
-    const loadingScreen = DOMUtils.getElement('loading-screen') as HTMLElement;
     const loadingText = document.querySelector(SELECTORS.LOADING_TEXT) as HTMLElement;
     const loadingCounter = document.querySelector('.loading-counter') as HTMLElement;
-    const mainContainer = document.querySelector(SELECTORS.MAIN_CONTAINER) as HTMLElement;
 
     // Update internal state to 100%
     this.state.progress = 100;
@@ -158,14 +179,53 @@ export class LoadingService {
       loadingCounter.textContent = '100%';
     }
 
-    // Show final message
-    if (loadingText) {
+    // Show final message, if data.json supplied one.
+    if (loadingText && this.readyMessage) {
       loadingText.textContent = this.readyMessage;
     }
 
-    // Brief beat so the bar is seen reaching 100%, then hand over. Both
-    // delays are deliberately short — they sit directly in front of first
-    // meaningful paint.
+    // Brief beat so the bar is seen reaching 100%, then hand over.
+    this.handOverToPage(180);
+  }
+
+  /**
+   * Give up on the load and hand the page over anyway.
+   *
+   * Reached when data.json could not be fetched. Nothing can be rendered
+   * from it, but the document still carries the build-time prerender of the
+   * real content, so the reader is far better off with that page than with
+   * this screen sitting over it forever.
+   *
+   * The notice goes into the progress line because that is a `role="status"`
+   * live region, so it is announced as well as shown — and because the
+   * production bundle is built with `drop_console`, which means a logged
+   * error would not survive the build and the DOM is the only place a
+   * diagnostic can live.
+   */
+  public failLoading(message: string): void {
+    if (this.state.interval) {
+      clearInterval(this.state.interval);
+    }
+
+    const loadingText = document.querySelector<HTMLElement>(SELECTORS.LOADING_TEXT);
+    if (loadingText) {
+      loadingText.textContent = message;
+    }
+
+    this.handOverToPage(APP_CONFIG.FAILURE_NOTICE_TIME);
+  }
+
+  /**
+   * Hide the loading screen after `delay`, then fade the page in.
+   *
+   * The second delay is deliberately short — it sits directly in front of
+   * first meaningful paint. The first is the caller's: a beat on success, long
+   * enough to read a line on failure.
+   */
+  private handOverToPage(delay: number): void {
+    const loadingScreen = DOMUtils.getElement('loading-screen');
+    const mainContainer = document.querySelector<HTMLElement>(SELECTORS.MAIN_CONTAINER);
+
     setTimeout(() => {
       if (loadingScreen) {
         loadingScreen.classList.add('hidden');
@@ -177,7 +237,7 @@ export class LoadingService {
           mainContainer.style.visibility = 'visible';
         }
       }, 160);
-    }, 180);
+    }, delay);
   }
 
   /**

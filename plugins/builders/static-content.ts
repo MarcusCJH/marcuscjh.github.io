@@ -23,12 +23,23 @@ import type { SiteData } from '../types.ts';
  */
 const BAND_POSTS = 6;
 
-/** Human label shown on a timeline card for each data.json category. */
-const CATEGORY_LABELS: Record<string, string> = {
-  work: 'work',
-  education: 'education',
-  certification: 'certification',
-};
+/**
+ * Human label on a timeline card's category tag.
+ *
+ * data.json owns this: `config.filters` names each category and its `tag` is
+ * documented as the text on a card's tag, defaulting to the `id`. This was a
+ * three-entry map in code saying the same thing, which meant renaming a tag
+ * in data.json changed the filter button and the tag the browser writes, and
+ * left the prerendered tag saying the old word until hydration replaced it.
+ *
+ * Resolved exactly as `tagFor` in `src/features/timeline` resolves it, so the
+ * markup the build ships and the markup the browser rewrites agree. A
+ * category data.json names no filter for keeps its own name, which is what
+ * the map's `|| item.category` fallback already did.
+ */
+function categoryLabel(data: SiteData, category: string): string {
+  return data.config.filters?.find(filter => filter.id === category)?.tag ?? category;
+}
 
 function renderNavigation(data: SiteData): string {
   return data.navigation
@@ -43,7 +54,7 @@ function renderNavigation(data: SiteData): string {
 function renderSocialLinks(data: SiteData): string {
   return data.social
     .map(item => {
-      const label = item.platform || item.name || item.url;
+      const label = item.platform || item.url;
       const external = item.url.startsWith('mailto:')
         ? ''
         : ' target="_blank" rel="noopener noreferrer"';
@@ -63,7 +74,7 @@ function renderTimeline(data: SiteData): string {
           <div class="timeline-date">${dates}</div>
           <h3>${escapeHtml(item.company)}</h3>
           <p>${escapeHtml(item.title)}</p>
-          <div class="timeline-tag">${escapeHtml(CATEGORY_LABELS[item.category] || item.category)}</div>
+          <div class="timeline-tag">${escapeHtml(categoryLabel(data, item.category))}</div>
         </div>
       </article>`;
     })
@@ -130,6 +141,61 @@ function renderShowcase(data: SiteData): string {
 }
 
 /**
+ * Accessible name for the timeline search field when data.json names none.
+ *
+ * The one piece of copy here with a code-side floor, because an unlabelled
+ * search input is an accessibility defect rather than a missing nicety: a
+ * screen reader would announce it as just "search". Every other label simply
+ * renders empty when data.json omits it.
+ */
+const SEARCH_LABEL_FALLBACK = 'Search';
+
+/**
+ * Resolve a dotted `data-copy` path against `config`, e.g.
+ * `sections.timeline.title`.
+ *
+ * Returns '' for anything missing or non-string, so a path naming a label
+ * data.json does not carry leaves the element empty rather than printing
+ * `undefined` into the page.
+ */
+function copyAt(config: SiteData['config'], path: string): string {
+  const value = path
+    .split('.')
+    .reduce<unknown>(
+      (node, key) =>
+        typeof node === 'object' && node !== null
+          ? (node as Record<string, unknown>)[key]
+          : undefined,
+      config
+    );
+  return typeof value === 'string' ? value : '';
+}
+
+/**
+ * Fill every `data-copy="<path>"` element with the label at that path.
+ *
+ * These labels — the section headings and notes, the scroll cue, the drag
+ * hint — used to be written out as literals in index.html *as well as* in
+ * data.json, byte for byte, with the runtime overwriting one with the other
+ * on load. Two spellings of the same string with nothing to keep them in
+ * step. The path now lives in the markup and the words only in data.json,
+ * and `src/features/copy` reads the same attribute at runtime, so the
+ * prerendered text and the hydrated text come from one place.
+ *
+ * Matches only empty elements: the attribute marks where a label goes, so
+ * anything already filled is not ours to overwrite.
+ */
+function fillCopySlots(html: string, config: SiteData['config']): string {
+  return html.replace(
+    /<(\w+)([^>]*\sdata-copy="([^"]+)"[^>]*)><\/\1>/g,
+    (whole, tag: string, attrs: string, path: string) => {
+      const text = copyAt(config, path);
+      return text ? `<${tag}${attrs}>${escapeHtml(text)}</${tag}>` : whole;
+    }
+  );
+}
+
+/**
  * Fill the empty placeholders in `index.html` with the content from data.json
  * so the home page is meaningful before any JavaScript runs.
  */
@@ -170,6 +236,20 @@ export function renderStaticContent(html: string, data: SiteData): string {
   html = html.replace('<!-- Timeline items are loaded from data.json -->', renderTimeline(data));
   html = html.replace('<!-- Projects are loaded from data.json -->', renderShowcase(data));
   html = html.replace('<!-- Posts are loaded from data.json -->', renderBlog(data));
+
+  html = fillCopySlots(html, config);
+
+  // The search field is the only slot whose copy is attributes rather than
+  // text, so it is filled here instead of through `data-copy`: one element
+  // does not justify a second convention.
+  html = html.replace(
+    '<input type="search" id="timeline-search" />',
+    `<input type="search" id="timeline-search" aria-label="${escapeHtml(
+      config.searchLabel || SEARCH_LABEL_FALLBACK
+    )}"${
+      config.searchPlaceholder ? ` placeholder="${escapeHtml(config.searchPlaceholder)}"` : ''
+    } />`
+  );
 
   html = html.replace(
     '<span id="footer-brand"></span>',

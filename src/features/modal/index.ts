@@ -1,4 +1,4 @@
-import { CSS_CLASSES, DEFAULT_TEXT } from '../../lib/constants';
+import { CSS_CLASSES } from '../../lib/constants';
 import { DOMUtils } from '../../lib/dom';
 import { markup, setHtml } from '../../lib/html';
 import type { Config, ModalContent, ModalSource } from '../../types';
@@ -145,7 +145,9 @@ export function openResumeModal(config: Config): void {
   if (!resumeUrl) {
     return;
   }
-  const title = config.resumeTitle ?? DEFAULT_TEXT.resumeTitle;
+  // The dialog's accessible name and the iframe's title, both from
+  // data.json's `resumeTitle` — the only place that copy exists.
+  const title = config.resumeTitle ?? '';
   const resume: ModalSource = {
     modalContent: { title, iframe: resumeUrl } satisfies ModalContent,
   };

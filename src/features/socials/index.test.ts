@@ -16,7 +16,7 @@ function buildFixture(): void {
 
 const links: SocialLink[] = [
   { platform: 'GitHub', url: 'https://github.com/marcuscjh', icon: 'fab fa-github' },
-  { name: 'LinkedIn', url: 'https://linkedin.com/in/marcuscjh', icon: 'fab fa-linkedin' },
+  { platform: 'LinkedIn', url: 'https://linkedin.com/in/marcuscjh', icon: 'fab fa-linkedin' },
   { url: 'https://example.com/plain', icon: 'fas fa-link' },
 ];
 
@@ -35,7 +35,7 @@ describe('initSocials', () => {
     expect(anchors()).toHaveLength(3);
   });
 
-  it('labels a link by platform, then name, then falling back to the url', () => {
+  it('labels a link by platform, falling back to the url', () => {
     initSocials(links);
 
     const labels = anchors().map(anchor => anchor.querySelector('span')?.textContent);

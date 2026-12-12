@@ -3,7 +3,13 @@ import { renderStandalonePage } from './page-shell.ts';
 import { truncateDescription } from '../lib/text.ts';
 import { absoluteUrl, rootAssetPath } from '../lib/urls.ts';
 import { projectPath, projectUrl, siteContext } from '../lib/site.ts';
-import { breadcrumbList, personStub, projectSchemaType, softwareFields } from './schema.ts';
+import {
+  pageGraph,
+  personStub,
+  portfolioTrail,
+  projectSchemaType,
+  softwareFields,
+} from './schema.ts';
 import { counter, linkList, paginationNav, pillList } from './parts.ts';
 import type {
   ProjectEntitySchema,
@@ -55,16 +61,10 @@ export function buildProjectPageSchema(options: ProjectPageSchemaInput): Project
     creator: personStub(baseUrl, authorName),
   };
 
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      breadcrumbList([
-        { name: `${authorName} portfolio`, item: `${baseUrl}/` },
-        { name: project.title, item: canonicalUrl },
-      ]),
-      entity,
-    ],
-  };
+  return pageGraph(
+    [...portfolioTrail(authorName, baseUrl), { name: project.title, item: canonicalUrl }],
+    entity
+  );
 }
 
 /** Render the standalone, prerendered case-study page for one project. */

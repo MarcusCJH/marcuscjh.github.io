@@ -6,6 +6,7 @@ import {
   buildBlogDocumentSchema,
 } from './schema.ts';
 import type { HeadTag, SiteData } from '../types.ts';
+import { documentTitle } from '../lib/site.ts';
 
 /**
  * Build every `<head>` tag injected into `index.html` at build time: title,
@@ -21,7 +22,7 @@ export function buildHeadTags(data: SiteData, dataModifiedIso: string): HeadTag[
   const og = seo.openGraph || {};
   const tw = seo.twitter || {};
 
-  const title = meta.title || defaults.title || '';
+  const title = meta.title || defaults.title || documentTitle(data);
   const description = meta.description || defaults.description || '';
   const image = og.image || defaults.image || '';
   const url = og.url || defaults.url || '';

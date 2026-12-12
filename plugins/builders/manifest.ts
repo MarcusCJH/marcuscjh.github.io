@@ -1,16 +1,10 @@
 import type { SiteData, WebManifest } from '../types.ts';
-
-/* The other builders fall back to `config.name` when `real_name` is absent;
-   this one used a template literal, which stringified a missing `real_name`
-   into the document as "undefined | <title>". */
-function buildFallbackName(data: SiteData): string {
-  return [data.config.real_name || data.config.name, data.config.title].filter(Boolean).join(' | ');
-}
+import { documentTitle } from '../lib/site.ts';
 
 /** Build the web app manifest document from data.json. */
 export function buildManifest(data: SiteData): WebManifest {
   return {
-    name: data.seo.defaults?.title || buildFallbackName(data),
+    name: data.seo.defaults?.title || documentTitle(data),
     short_name: data.config.name || '',
     description: data.seo.meta?.description || data.seo.defaults?.description || '',
     start_url: '/',

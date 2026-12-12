@@ -1,42 +1,29 @@
 // Data service for handling portfolio data
 import type { PortfolioData } from '@/types';
 
+/**
+ * The one reader of `public/data.json`.
+ *
+ * There is deliberately no copy of that file in here. data.json is deployed
+ * alongside this bundle and fetched from the same origin, so the only way the
+ * fetch fails is a broken deployment — and a mirror of the content baked into
+ * the bundle is not a recovery from that, it is a second source of truth that
+ * drifts. The one this replaced had already drifted: a stale `subtitle`, a
+ * `name` key on the social links that data.json had renamed to `platform`,
+ * and no `email`, `website` or `summary` at all. It was also worse than
+ * nothing on the page, because its empty `navigation`, `timeline` and
+ * `showcase` arrays were rendered over the build-time prerender of the real
+ * content — the fallback emptied the very page it was supposed to rescue.
+ *
+ * So `loadData()` throws and the caller decides what a broken deployment
+ * looks like. `src/main.ts` catches it, leaves the prerendered page standing
+ * and says so on the loading screen.
+ */
 export class DataService {
   private static instance: DataService;
   private data: PortfolioData | null = null;
-  private fallbackData: PortfolioData;
 
-  private constructor() {
-    this.fallbackData = {
-      config: {
-        name: 'marcus.cjh',
-        real_name: 'Marcus Chan',
-        title: 'Lead Full Stack Engineer & Cloud Architect',
-        subtitle: 'Transforming ideas into scalable digital solutions',
-        typedMessages: [
-          'whoami',
-          'cat /etc/skills',
-          'ls -la projects/',
-          'git status',
-          'npm run deploy',
-        ],
-      },
-      social: [
-        { name: 'GitHub', url: 'https://github.com/MarcusCJH', icon: 'fab fa-github' },
-        {
-          name: 'LinkedIn',
-          url: 'https://www.linkedin.com/in/marcuschanjh',
-          icon: 'fab fa-linkedin',
-        },
-        { name: 'Telegram', url: 'https://t.me/marcuscjh', icon: 'fab fa-telegram' },
-        { name: 'Medium', url: 'https://marcuscjh.medium.com', icon: 'fab fa-medium' },
-        { name: 'Dev.To', url: 'https://dev.to/marcuscjh', icon: 'fab fa-dev' },
-      ],
-      navigation: [],
-      showcase: [],
-      timeline: [],
-    };
-  }
+  private constructor() {}
 
   public static getInstance(): DataService {
     if (!DataService.instance) {
@@ -44,38 +31,47 @@ export class DataService {
     }
     return DataService.instance;
   }
+
   public async loadData(): Promise<PortfolioData> {
-    try {
-      const response = await fetch('./data.json', { cache: 'no-cache' });
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      this.data = (await response.json()) as PortfolioData;
-      return this.data;
-    } catch {
-      // Failed to load data - using fallback data
-      this.data = this.fallbackData;
-      return this.data;
+    const response = await fetch('./data.json', { cache: 'no-cache' });
+    if (!response.ok) {
+      throw new Error(`Could not load data.json: HTTP ${response.status}`);
     }
+    this.data = (await response.json()) as PortfolioData;
+    return this.data;
+  }
+
+  /**
+   * The loaded payload, or an error naming the real problem.
+   *
+   * Every getter reads through here, so one called before `loadData()` has
+   * resolved fails loudly rather than handing back plausible-looking
+   * placeholder content that would be rendered as if it were the site.
+   */
+  private loaded(): PortfolioData {
+    if (!this.data) {
+      throw new Error('DataService: loadData() has not resolved yet.');
+    }
+    return this.data;
   }
 
   public getConfig() {
-    return this.data?.config || this.fallbackData.config;
+    return this.loaded().config;
   }
 
   public getSocialLinks() {
-    return this.data?.social || this.fallbackData.social;
+    return this.loaded().social;
   }
 
   public getNavigation() {
-    return this.data?.navigation || this.fallbackData.navigation;
+    return this.loaded().navigation;
   }
 
   public getTimeline() {
-    return this.data?.timeline || this.fallbackData.timeline;
+    return this.loaded().timeline;
   }
 
   public getShowcase() {
-    return this.data?.showcase || this.fallbackData.showcase;
+    return this.loaded().showcase;
   }
 }

@@ -6,6 +6,8 @@ import {
   sitemapPlugin,
   webManifestPlugin,
   blogPagesPlugin,
+  cardPagePlugin,
+  errorPagePlugin,
 } from './plugins/index.ts';
 
 export default defineConfig({
@@ -15,6 +17,8 @@ export default defineConfig({
     sitemapPlugin(),
     projectPagesPlugin(),
     blogPagesPlugin(),
+    cardPagePlugin(),
+    errorPagePlugin(),
     devSeoRoutesPlugin(),
   ],
   base: '/',

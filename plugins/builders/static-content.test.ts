@@ -15,6 +15,11 @@ const TEMPLATE = [
   '<!-- Posts are loaded from data.json -->',
   '<span id="footer-brand"></span>',
   '<span id="footer-meta"></span>',
+  '<h2 class="section-title" data-copy="sections.timeline.title"></h2>',
+  '<p class="section-note" data-copy="sections.timeline.note"></p>',
+  '<p class="timeline-hint" aria-hidden="true" data-copy="dragHint"></p>',
+  '<span data-copy="nothing.here"></span>',
+  '<input type="search" id="timeline-search" />',
 ].join('\n');
 
 describe('renderStaticContent', () => {
@@ -112,6 +117,32 @@ describe('renderStaticContent', () => {
     expect(html).toContain('<div class="timeline-tag">certification</div>');
   });
 
+  it("takes a card's category tag from the filter data.json names for it", () => {
+    const data = createSiteData();
+    data.config.filters = [
+      { id: 'all', label: 'All' },
+      { id: 'certification', label: 'Certs', tag: 'credential & licence' },
+    ];
+    const tagged = renderStaticContent(TEMPLATE, data);
+
+    expect(tagged).toContain('<div class="timeline-tag">credential &amp; licence</div>');
+    // A category no filter names keeps its own name, as the hard-coded map
+    // of three categories did through its fallback.
+    expect(tagged).toContain('<div class="timeline-tag">work</div>');
+  });
+
+  it('falls back to a filter id when it carries no tag of its own', () => {
+    // `tag` is documented as defaulting to `id`, and the browser resolves it
+    // the same way in `src/features/timeline`, so the prerendered tag and the
+    // one hydration writes cannot disagree.
+    const data = createSiteData();
+    data.config.filters = [{ id: 'education', label: 'Schooling' }];
+
+    expect(renderStaticContent(TEMPLATE, data)).toContain(
+      '<div class="timeline-tag">education</div>'
+    );
+  });
+
   it('links each showcase card to its project page and eagerly loads early images', () => {
     expect(html).toContain('<a href="/projects/alpha/">Alpha &amp; Co</a>');
     expect(html).toContain('loading="eager"');
@@ -121,5 +152,63 @@ describe('renderStaticContent', () => {
   it('fills the footer brand and email', () => {
     expect(html).toContain('<span id="footer-brand">Ada &quot;A&amp;B&quot; O&#39;Hara</span>');
     expect(html).toContain('<a href="mailto:ada@example.com">ada@example.com</a>');
+  });
+});
+
+describe('renderStaticContent copy slots', () => {
+  /** data.json carrying every label a `data-copy` slot can name. */
+  function labelled() {
+    const data = createSiteData();
+    data.config.sections = {
+      timeline: { title: 'history', note: 'where I have been <br>' },
+    };
+    data.config.dragHint = 'pull me';
+    data.config.searchLabel = 'Search the "timeline"';
+    data.config.searchPlaceholder = 'Find an entry';
+    return data;
+  }
+
+  it('fills each data-copy slot from the path it names, escaped', () => {
+    const html = renderStaticContent(TEMPLATE, labelled());
+
+    expect(html).toContain(
+      '<h2 class="section-title" data-copy="sections.timeline.title">history</h2>'
+    );
+    expect(html).toContain(
+      '<p class="section-note" data-copy="sections.timeline.note">where I have been &lt;br&gt;</p>'
+    );
+    expect(html).toContain(
+      '<p class="timeline-hint" aria-hidden="true" data-copy="dragHint">pull me</p>'
+    );
+  });
+
+  it('fills the search field label and placeholder as escaped attributes', () => {
+    expect(renderStaticContent(TEMPLATE, labelled())).toContain(
+      '<input type="search" id="timeline-search" aria-label="Search the &quot;timeline&quot;" placeholder="Find an entry" />'
+    );
+  });
+
+  it('leaves a slot empty when data.json names no label for its path', () => {
+    // The fixture carries no `sections`, `dragHint` or search copy at all.
+    const html = renderStaticContent(TEMPLATE, createSiteData());
+
+    expect(html).toContain('<h2 class="section-title" data-copy="sections.timeline.title"></h2>');
+    expect(html).toContain('<p class="timeline-hint" aria-hidden="true" data-copy="dragHint"></p>');
+  });
+
+  it('leaves a path that resolves to nothing untouched rather than printing undefined', () => {
+    const html = renderStaticContent(TEMPLATE, labelled());
+
+    expect(html).toContain('<span data-copy="nothing.here"></span>');
+    expect(html).not.toContain('undefined');
+  });
+
+  it('still labels the search field when data.json omits the label', () => {
+    // An unlabelled search input is an a11y defect, so this one slot keeps a
+    // generic floor in the builder instead of rendering empty.
+    const html = renderStaticContent(TEMPLATE, createSiteData());
+
+    expect(html).toContain('<input type="search" id="timeline-search" aria-label="Search" />');
+    expect(html).not.toContain('placeholder=""');
   });
 });

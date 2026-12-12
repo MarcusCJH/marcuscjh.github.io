@@ -1,0 +1,66 @@
+name: Sync Contact Card
+
+# public/data.json is the source of truth for the /card page and the vCard
+# behind its button. The portrait and public/contact.vcf are derived from it
+# and committed, so the build never reaches the network — which means they go
+# stale the moment data.json or the upstream photo changes. This re-derives
+# both and commits whatever actually differs. Pushing to master triggers the
+# existing deploy workflow in turn.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, main]
+    # The inputs. A role, a link or a new photo source lands in data.json and
+    # the artifacts are rebuilt from it without anyone remembering to.
+    paths:
+      - public/data.json
+      - scripts/sync_card.py
+      # The identity resolver both Python sync scripts import.
+      - scripts/portfolio_data.py
+      - .github/workflows/sync-card.yml
+  schedule:
+    # Every Monday at 03:30 UTC (11:30 SGT). This catches a photo retaken in
+    # the resume repo, which nothing here can see — a safety net, not a
+    # pipeline.
+    - cron: '30 3 * * 1'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-card
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+
+      # Pinned: the encoders' version decides the output bytes, so an
+      # unpinned Pillow would rewrite both artifacts on an unrelated upgrade.
+      # Bumping this is fine — expect a one-off diff when you do.
+      - name: Install Pillow
+        run: pip install --disable-pip-version-check Pillow==13.0.0
+
+      - name: Rebuild the card artifacts
+        run: python scripts/sync_card.py
+
+      # The script names its own outputs from data.json, so this stages the
+      # directories they live in rather than any one filename.
+      - name: Commit any changes
+        run: |
+          if git diff --quiet -- public/card public/contact.vcf; then
+            echo "Contact card is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/card public/contact.vcf
+          git commit -m "chore(card): Rebuild contact card from data.json"
+          git push

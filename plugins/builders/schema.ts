@@ -5,6 +5,8 @@ import type {
   BlogDocumentSchema,
   BlogSchema,
   BreadcrumbListSchema,
+  BreadcrumbTrail,
+  PageGraphSchema,
   ItemListSchema,
   PersonSchema,
   PersonStubSchema,
@@ -59,7 +61,7 @@ export function personStub(baseUrl: string, name: string): PersonStubSchema {
  * Positions are assigned here rather than written out: a hand-numbered trail
  * is one edit away from having two second items.
  */
-export function breadcrumbList(trail: { name: string; item: string }[]): BreadcrumbListSchema {
+export function breadcrumbList(trail: BreadcrumbTrail): BreadcrumbListSchema {
   return {
     '@type': 'BreadcrumbList',
     itemListElement: trail.map((entry, index) => ({
@@ -68,6 +70,33 @@ export function breadcrumbList(trail: { name: string; item: string }[]): Breadcr
       name: entry.name,
       item: entry.item,
     })),
+  };
+}
+
+/**
+ * The crumb every generated page's trail starts from: the portfolio root.
+ *
+ * Written out separately on each page type until the contact card made it a
+ * third copy. A trail is a public structure — it is what a search result
+ * shows above the title — so where it begins is one decision, not three.
+ */
+export function portfolioTrail(authorName: string, baseUrl: string): BreadcrumbTrail {
+  return [{ name: `${authorName} portfolio`, item: `${baseUrl}/` }];
+}
+
+/**
+ * A page's JSON-LD document: its breadcrumbs, then the one entity it is
+ * about.
+ *
+ * Every generated page emits exactly this shape, and `PageGraphSchema` in
+ * `types.ts` has described it since the second one existed; this is that
+ * type's value-level twin, so the `@context` string and the order of the
+ * graph stop being retyped per page.
+ */
+export function pageGraph<Entity>(trail: BreadcrumbTrail, entity: Entity): PageGraphSchema<Entity> {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [breadcrumbList(trail), entity],
   };
 }
 
@@ -208,7 +237,7 @@ export function buildProfilePageSchema(
   data: SiteData,
   options: ProfilePageOptions
 ): ProfilePageSchema {
-  const { baseUrl } = siteContext(data);
+  const { authorName, baseUrl } = siteContext(data);
 
   return {
     '@context': 'https://schema.org',
@@ -218,7 +247,7 @@ export function buildProfilePageSchema(
     name: options.title,
     description: options.description,
     dateModified: options.dateModified,
-    mainEntity: personRef(baseUrl),
+    mainEntity: personStub(baseUrl, authorName),
     isPartOf: { '@id': `${baseUrl}/#website` },
   };
 }

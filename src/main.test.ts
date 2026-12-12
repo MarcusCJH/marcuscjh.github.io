@@ -59,6 +59,7 @@ const loadingService = vi.hoisted(() => ({
   startLoading: vi.fn(),
   setMessages: vi.fn(),
   completeLoading: vi.fn(),
+  failLoading: vi.fn(),
 }));
 
 const features = vi.hoisted(() => ({
@@ -266,7 +267,7 @@ describe('main', () => {
     expect(features.openModal).toHaveBeenCalledWith('Accenture', item);
   });
 
-  it('falls back to the built-in filters and empty message', async () => {
+  it('renders no filters and no empty-state copy when data.json supplies none', async () => {
     dataService.getConfig.mockReturnValue({
       ...config,
       filters: undefined,
@@ -275,15 +276,35 @@ describe('main', () => {
 
     await bootstrap();
 
+    /* These labels live under `config` in data.json and nowhere else. The
+       bundle used to carry a byte-identical copy of them in DEFAULT_TEXT,
+       which is a second place to edit rather than a fallback: the next
+       change to data.json would have left the two disagreeing and nothing
+       would have failed. An absent label now renders as nothing. */
     const options = features.initTimeline.mock.calls[0]?.[0] as
       { filters: { id: string }[]; emptyMessage: string } | undefined;
-    expect(options?.filters.map(filter => filter.id)).toEqual([
-      'all',
-      'work',
-      'education',
-      'certification',
-    ]);
-    expect(options?.emptyMessage).toBe('No entries match that filter.');
+    expect(options?.filters).toEqual([]);
+    expect(options?.emptyMessage).toBe('');
+  });
+
+  it('keeps the prerendered page and says so when data.json cannot be fetched', async () => {
+    dataService.loadData.mockRejectedValueOnce(new Error('HTTP 404'));
+
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    await vi.waitFor(() => {
+      expect(loadingService.failLoading).toHaveBeenCalled();
+    });
+
+    /* data.json ships with this bundle, so a failed fetch is a broken
+       deployment, not an offline reader. Nothing is rendered from memory —
+       which would also have wiped the build-time prerender of the real
+       content off the page — and the loading screen is not left sitting
+       over it either: the failure is stated and the page handed over. */
+    expect(loadingService.failLoading).toHaveBeenCalledWith(expect.stringContaining('unavailable'));
+    expect(features.applyStructuredData).not.toHaveBeenCalled();
+    expect(features.applyCopy).not.toHaveBeenCalled();
+    expect(features.initTimeline).not.toHaveBeenCalled();
+    expect(loadingService.completeLoading).not.toHaveBeenCalled();
   });
 
   it('gives the showcase its projects and a handler that opens the project dialog', async () => {

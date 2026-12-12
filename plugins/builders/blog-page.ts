@@ -5,10 +5,11 @@ import { BLOG_PATH, postPath, postUrl, siteContext } from '../lib/site.ts';
 import type { SiteContext } from '../lib/site.ts';
 import { orderedPosts, blogDescription, postCount } from '../lib/blog.ts';
 import { renderStandalonePage } from './page-shell.ts';
-import { breadcrumbList, buildBlogSchema, personStub } from './schema.ts';
+import { buildBlogSchema, pageGraph, personStub, portfolioTrail } from './schema.ts';
 import { counter, linkList, paginationNav, pillList } from './parts.ts';
 import type {
   BlogPostingSchema,
+  BreadcrumbTrail,
   SiteData,
   BlogIndexPageSchema,
   BlogPost,
@@ -29,11 +30,8 @@ function postDescription(post: BlogPost): string {
 }
 
 /** The trail every blog page hangs off: the portfolio, then the index. */
-function blogTrail(authorName: string, baseUrl: string): { name: string; item: string }[] {
-  return [
-    { name: `${authorName} portfolio`, item: `${baseUrl}/` },
-    { name: 'Blog', item: `${baseUrl}${BLOG_PATH}` },
-  ];
+function blogTrail(authorName: string, baseUrl: string): BreadcrumbTrail {
+  return [...portfolioTrail(authorName, baseUrl), { name: 'Blog', item: `${baseUrl}${BLOG_PATH}` }];
 }
 
 /** The post's topics, deduplicated and capped. */
@@ -87,22 +85,16 @@ export function buildBlogPostSchema(
     isPartOf: { '@id': `${baseUrl}/#blog` },
   };
 
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      breadcrumbList([...blogTrail(authorName, baseUrl), { name: post.title, item: canonicalUrl }]),
-      entity,
-    ],
-  };
+  return pageGraph(
+    [...blogTrail(authorName, baseUrl), { name: post.title, item: canonicalUrl }],
+    entity
+  );
 }
 
 /** JSON-LD `@graph` (breadcrumbs + the `Blog`) for the blog index. */
 export function buildBlogIndexSchema(data: SiteData): BlogIndexPageSchema {
   const { authorName, baseUrl } = siteContext(data);
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [breadcrumbList(blogTrail(authorName, baseUrl)), buildBlogSchema(data)],
-  };
+  return pageGraph(blogTrail(authorName, baseUrl), buildBlogSchema(data));
 }
 
 export interface BlogPostPageOptions {

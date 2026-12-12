@@ -180,7 +180,9 @@ describe('buildHeadTags with bare data', () => {
   const tags = buildHeadTags(bareData(), MODIFIED);
 
   it('falls back to empty strings and library defaults', () => {
-    expect(tags[0]).toEqual({ tag: 'title', children: '', injectTo: 'head-prepend' });
+    // With no seo.title of either kind the name and job title derive one.
+    // An empty <title> was the old answer and is never the right one.
+    expect(tags[0]).toEqual({ tag: 'title', children: 'bare | Dev', injectTo: 'head-prepend' });
     expect(meta(tags, 'name', 'author')).toBeUndefined();
     expect(meta(tags, 'name', 'robots')).toBeUndefined();
     expect(meta(tags, 'name', 'googlebot')).toBeUndefined();
@@ -382,17 +384,17 @@ describe('renderStaticContent optional fields', () => {
     expect(html).toContain('<span id="footer-meta"></span>');
   });
 
-  it('labels social links by platform, then name, then URL', () => {
+  it('labels social links by platform, falling back to the URL', () => {
     const data = bareData();
     data.social = [
-      { platform: 'P', name: 'N', url: 'https://a.example.com' },
-      { name: 'N2', url: 'https://b.example.com' },
+      { platform: 'P', url: 'https://a.example.com' },
+      { url: 'https://b.example.com' },
       { url: 'https://c.example.com' },
       { platform: 'Mail', url: 'mailto:x@example.com' },
     ];
     const html = renderStaticContent(TEMPLATE, data);
     expect(html).toContain('<span>P</span>');
-    expect(html).toContain('<span>N2</span>');
+    expect(html).toContain('<span>https://b.example.com</span>');
     expect(html).toContain('<span>https://c.example.com</span>');
     expect(html).toContain('<a href="mailto:x@example.com" class="social-link">');
     expect(html.match(/target="_blank"/g)).toHaveLength(3);

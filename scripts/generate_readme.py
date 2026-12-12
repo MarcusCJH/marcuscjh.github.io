@@ -8,14 +8,22 @@ import re
 import sys
 import urllib.parse
 import urllib.request
+from pathlib import Path
+
+from portfolio_data import ROOT, job_title, load_data, location, owner_name, website
 
 # ---------------------------------------------------------------------------
 # Badge config — maps data.json values to shields.io params
 # ---------------------------------------------------------------------------
 
+# Keyed on timeline[].company, which is the only part data.json decides; the
+# colour, logo and title prefixes are presentation and live here. `label` is
+# the vendor's name as a badge wants it, so it is given only where that is
+# shorter than the name data.json carries — otherwise cert_cfg() reuses that
+# name rather than restating it.
 CERT_CFG = {
     "Anthropic": {
-        "label": "Anthropic", "color": "D97757", "logo": "claude",
+        "color": "D97757", "logo": "claude",
         "strip": ["Claude Certified "],
     },
     "Amazon Web Services": {
@@ -24,31 +32,27 @@ CERT_CFG = {
     },
     "Google Cloud": {
         "label": "GCP", "color": "4285F4", "logo": "google-cloud",
-        "strip": [],
     },
     "HashiCorp": {
-        "label": "HashiCorp", "color": "7B42BC", "logo": "terraform",
+        "color": "7B42BC", "logo": "terraform",
         "strip": ["HashiCorp Certified: "],
     },
     "Databricks": {
-        "label": "Databricks", "color": "FF3621", "logo": "databricks",
+        "color": "FF3621", "logo": "databricks",
         "strip": ["Databricks Certified "],
     },
     "Scrum Alliance": {
-        "label": "Scrum Alliance", "color": "009FDA", "logo": "scrumalliance",
-        "strip": [],
+        "color": "009FDA", "logo": "scrumalliance",
     },
     "Alibaba Cloud": {
-        "label": "Alibaba Cloud", "color": "FF6A00", "logo": "alibabacloud",
+        "color": "FF6A00", "logo": "alibabacloud",
         "strip": ["Alibaba Cloud "],
     },
     "AXELOS": {
-        "label": "AXELOS", "color": "6E1C7A", "logo": None,
-        "strip": [],
+        "color": "6E1C7A",
     },
     "Pegasystems": {
-        "label": "Pega", "color": "FF0000", "logo": None,
-        "strip": [],
+        "label": "Pega", "color": "FF0000",
     },
 }
 
@@ -148,6 +152,14 @@ def strip_detail(item: str) -> str:
     return re.sub(r"\s*\([^)]*\)", "", item).strip()
 
 
+def cert_cfg(company: str) -> dict:
+    """Badge presentation for a vendor, defaulted for one CERT_CFG omits."""
+    return {
+        "label": company, "color": "555555", "logo": None, "strip": [],
+        **CERT_CFG.get(company, {}),
+    }
+
+
 def cert_message(title: str, cfg: dict) -> str:
     msg = title
     for prefix in cfg.get("strip", []):
@@ -183,13 +195,16 @@ def link_icon(text: str) -> str:
 # carries the absolute Medium URL per post, so these links need no rewriting.
 # Medium holds the canonical URL and the claps, which is the point of linking it
 # here rather than the site's reader copy.
-BLOG_INDEX = "content/blog/index.json"
+BLOG_INDEX = ROOT / "content/blog/index.json"
 WRITING_COUNT = 3
+# How many rows the Featured Projects table gets. A README is a greeting, not
+# the portfolio; the site itself carries the rest, behind the link below it.
+PROJECT_COUNT = 6
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
-def load_posts(path: str = BLOG_INDEX) -> list[dict]:
+def load_posts(path: Path = BLOG_INDEX) -> list[dict]:
     """Synced blog posts, newest first. Missing index is a warning, not fatal."""
     try:
         with open(path, encoding="utf-8") as f:
@@ -265,6 +280,23 @@ def generate_readme(data: dict) -> str:
     showcase = data["showcase"]
     skills   = data.get("skills", {})
 
+    # ── Identity ────────────────────────────────────────────────────────────
+    # The heading, the line under it and every link back to the site used to
+    # be literals in the template at the bottom of this function, so a
+    # rename, a new title or a move had to be made here as well as in
+    # data.json. They are resolved from it instead.
+    name = owner_name(config)
+    role = job_title(config)
+    place = location(config)
+    site = website(config)
+    if not site:
+        # Every README link has to be absolute (see abs_url), and the site is
+        # what the relative ones are resolved against. Without it there is no
+        # README to generate.
+        sys.exit("refusing to generate: config.website is empty")
+    # The footer links the site by name rather than by URL.
+    site_label = urllib.parse.urlsplit(site).netloc
+
     # ── Current role ────────────────────────────────────────────────────────
     work = sorted(
         [t for t in timeline if t.get("category") == "work"],
@@ -274,7 +306,7 @@ def generate_readme(data: dict) -> str:
     current_role = ""
     if work and work[0].get("endDate", "").lower() in ("present", ""):
         company = work[0]["company"]
-        current_role = f"{config['title']} @ {company}"
+        current_role = f"{role} @ {company}"
 
     # ── About Me ─────────────────────────────────────────────────────────────
     summary = config.get("summary", "")
@@ -303,8 +335,7 @@ def generate_readme(data: dict) -> str:
         for s in data.get("social", [])
         if s.get("platform") and s.get("url")
     ]
-    if config.get("website"):
-        socials.append(("Portfolio", *PORTFOLIO_STYLE, config["website"]))
+    socials.append(("Portfolio", *PORTFOLIO_STYLE, site))
 
     unstyled = [p for p, *_ in socials if p not in SOCIAL_STYLE and p != "Portfolio"]
     if unstyled:
@@ -326,10 +357,7 @@ def generate_readme(data: dict) -> str:
     groups: dict[str, list[str]] = {}
     for cert in certs:
         company = cert.get("company", "Other")
-        cfg = CERT_CFG.get(
-            company,
-            {"label": company, "color": "555555", "logo": None, "strip": []},
-        )
+        cfg = cert_cfg(company)
         msg = cert_message(cert.get("title", ""), cfg)
         groups.setdefault(company, []).append(
             make_badge(cfg["label"], msg, cfg["color"], cfg.get("logo"))
@@ -344,15 +372,14 @@ def generate_readme(data: dict) -> str:
     cert_section = "  \n".join(cert_rows)
 
     # ── Projects table ────────────────────────────────────────────────────────
-    site = config.get("website", "https://marcuscjh.com")
     table_rows, skipped = [], []
     for proj in showcase:
-        if len(table_rows) == 6:
+        if len(table_rows) == PROJECT_COUNT:
             break
         modal = proj.get("modalContent", {})
         links = modal.get("links", [])
         # A linkless project renders an empty cell and a title pointing at the
-        # site root, so it does not earn one of the six slots.
+        # site root, so it does not earn one of the table's slots.
         if not links:
             skipped.append(proj.get("title", "?"))
             continue
@@ -383,9 +410,11 @@ def generate_readme(data: dict) -> str:
     post_lines = [line for line in (post_line(p) for p in posts[:WRITING_COUNT]) if line]
     writing_section = ""
     if post_lines:
+        # Medium holds the full archive; the site is the fallback if the
+        # profile link ever leaves data.json.
         profile = next(
             (s["url"] for s in data.get("social", []) if s.get("platform") == "Medium"),
-            "https://marcuscjh.com",
+            site,
         )
         more = (
             f'\n\n<div align="right"><a href="{profile}">All {len(posts)} posts →</a></div>'
@@ -399,9 +428,9 @@ def generate_readme(data: dict) -> str:
     return f"""\
 <div align="center">
 
-# Marcus Chan
+# {name}
 
-### {config['title']} · Singapore
+### {role} · {place}
 
 {social_links}
 
@@ -435,12 +464,12 @@ def generate_readme(data: dict) -> str:
 |---------|-------|-------|
 {projects_table}
 
-<div align="right"><a href="https://marcuscjh.com">View all projects →</a></div>
+<div align="right"><a href="{site}">View all projects →</a></div>
 
 {writing_section}---
 
 <div align="center">
-<sub>Updated automatically from <a href="https://marcuscjh.com">marcuscjh.com</a></sub>
+<sub>Updated automatically from <a href="{site}">{site_label}</a></sub>
 </div>
 """
 
@@ -448,23 +477,28 @@ def generate_readme(data: dict) -> str:
 # Entry point
 # ---------------------------------------------------------------------------
 
+# The profile repo, which is a different repo from this one: GitHub renders
+# <user>/<user>'s README on the profile page. data.json describes the site, not
+# where this output is pushed, so this is the script's own to know.
+PROFILE_README_API = "/repos/MarcusCJH/marcuscjh/contents/README.md"
+
+
 def main() -> None:
     token = os.environ.get("PROFILE_README_TOKEN")
     if not token:
         print("PROFILE_README_TOKEN is not set.", file=sys.stderr)
         sys.exit(1)
 
-    with open("public/data.json", encoding="utf-8") as f:
-        data = json.load(f)
+    data = load_data()
 
     content = generate_readme(data)
     encoded = base64.b64encode(content.encode()).decode()
 
-    current = github_api("GET", "/repos/MarcusCJH/marcuscjh/contents/README.md", token)
+    current = github_api("GET", PROFILE_README_API, token)
 
     github_api(
         "PUT",
-        "/repos/MarcusCJH/marcuscjh/contents/README.md",
+        PROFILE_README_API,
         token,
         {
             "message": "chore: sync profile README from portfolio data.json [skip ci]",

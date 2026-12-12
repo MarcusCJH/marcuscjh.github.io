@@ -28,6 +28,14 @@ export const BLOG_PATH = '/blog/';
 /** Path the project case studies live under, relative to the site root. */
 export const PROJECTS_PATH = '/projects/';
 
+/**
+ * Path of the contact card, relative to the site root.
+ *
+ * A printed name card carries a QR code pointing at this exact URL, so it
+ * is the one path on this site that cannot be renamed once it has shipped.
+ */
+export const CARD_PATH = '/card/';
+
 export interface SiteContext {
   /** The owner's full name, used for bylines and author metadata. */
   authorName: string;
@@ -91,6 +99,22 @@ export function siteContext(data: SiteData): SiteContext {
     twitterCard: seo.twitter?.card || seo.defaults?.twitter?.card || DEFAULT_TWITTER_CARD,
     socialImage: absoluteUrl(seo.defaults?.image || '', baseUrl),
   };
+}
+
+/**
+ * The site's own document title: the owner's name and their job title.
+ *
+ * `config.title` is the single job title on the site. This used to be
+ * written out again as `seo.defaults.title` and a third time as
+ * `seo.meta.title`, so changing the role meant changing it in three places
+ * and the two that were missed went on telling search engines the old one.
+ * Both overrides still work and keep their own precedence per caller; with
+ * neither set this is the answer, and it cannot disagree with the hero, the
+ * contact card or the vCard.
+ */
+export function documentTitle(data: SiteData): string {
+  const { config } = data;
+  return [config.real_name || config.name, config.title].filter(Boolean).join(' | ');
 }
 
 /** Site-root-relative path of one post's page. */

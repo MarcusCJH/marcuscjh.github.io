@@ -11,7 +11,7 @@ const mockData = {
     typedMessages: ['Test Message'],
     cvDriveId: 'test-drive-id',
   },
-  social: [{ name: 'GitHub', url: 'https://github.com/test', icon: 'fab fa-github' }],
+  social: [{ platform: 'GitHub', url: 'https://github.com/test', icon: 'fab fa-github' }],
   navigation: [{ id: 'home', title: 'Home', icon: 'fas fa-home', enabled: true }],
   timeline: [
     { company: 'Acme', title: 'Engineer', startDate: '2020', category: 'work' as const, order: 1 },
@@ -49,22 +49,26 @@ describe('DataService', () => {
     expect(fetch).toHaveBeenCalledWith('./data.json', { cache: 'no-cache' });
   });
 
-  it('should return fallback data on fetch error', async () => {
-    (fetch as MockedFunction<typeof fetch>).mockRejectedValueOnce(new Error('Network error'));
+  /* data.json ships in the same deployment as this bundle, so a failed fetch
+     means the deployment is broken. There is deliberately no hardcoded mirror
+     of the file to serve instead: it would be a second source of truth that
+     drifts, and the copy it replaced had already drifted. The service says
+     what went wrong and lets main.ts decide what a broken deployment looks
+     like. */
+  it('propagates a network failure instead of serving a baked-in copy', async () => {
+    const failure = new Error('Network error');
+    (fetch as MockedFunction<typeof fetch>).mockRejectedValueOnce(failure);
 
-    const result = await dataService.loadData();
-    expect(result.config.name).toBe('marcus.cjh');
-    expect(result.config.title).toBe('Lead Full Stack Engineer & Cloud Architect');
+    await expect(dataService.loadData()).rejects.toBe(failure);
   });
 
-  it('should return fallback data on non-ok response', async () => {
+  it('throws with the status on a non-ok response', async () => {
     (fetch as MockedFunction<typeof fetch>).mockResolvedValueOnce({
       ok: false,
       status: 404,
     } as unknown as Response);
 
-    const result = await dataService.loadData();
-    expect(result.config.name).toBe('marcus.cjh');
+    await expect(dataService.loadData()).rejects.toThrow('HTTP 404');
   });
 
   describe('getters with loaded data', () => {
@@ -87,7 +91,7 @@ describe('DataService', () => {
     it('should return social links', () => {
       const links = dataService.getSocialLinks();
       expect(links).toHaveLength(1);
-      expect(links[0]!.name).toBe('GitHub');
+      expect(links[0]!.platform).toBe('GitHub');
       expect(links[0]!.url).toBe('https://github.com/test');
     });
 
@@ -113,31 +117,18 @@ describe('DataService', () => {
     });
   });
 
-  describe('getters with fallback data (no load)', () => {
-    it('should return fallback config', () => {
-      const config = dataService.getConfig();
-      expect(config).toHaveProperty('name');
-      expect(config).toHaveProperty('title');
-      expect(config).toHaveProperty('typedMessages');
-    });
-
-    it('should return fallback social links', () => {
-      const links = dataService.getSocialLinks();
-      expect(links.length).toBeGreaterThan(0);
-      expect(links[0]).toHaveProperty('url');
-      expect(links[0]).toHaveProperty('icon');
-    });
-
-    it('should return fallback navigation as empty array', () => {
-      expect(dataService.getNavigation()).toEqual([]);
-    });
-
-    it('should return fallback timeline as empty array', () => {
-      expect(dataService.getTimeline()).toEqual([]);
-    });
-
-    it('should return fallback showcase as empty array', () => {
-      expect(dataService.getShowcase()).toEqual([]);
+  /* The getters used to answer from the baked-in copy before (and instead of)
+     a successful load, which is how a stale subtitle could reach the page
+     without anything failing. Now each one names the real problem. */
+  describe('getters before the data has loaded', () => {
+    it.each([
+      ['getConfig', () => dataService.getConfig()],
+      ['getSocialLinks', () => dataService.getSocialLinks()],
+      ['getNavigation', () => dataService.getNavigation()],
+      ['getTimeline', () => dataService.getTimeline()],
+      ['getShowcase', () => dataService.getShowcase()],
+    ])('%s throws rather than inventing content', (_name, read) => {
+      expect(read).toThrow('loadData() has not resolved yet');
     });
   });
 });
