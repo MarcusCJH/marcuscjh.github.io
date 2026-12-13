@@ -1,0 +1,58 @@
+{
+  // Oxlint replaces ESLint + typescript-eslint here. Its type-aware rules run on
+  // TypeScript 7 through oxlint-tsgolint (a typescript-go build), which is why
+  // this project no longer needs a side-by-side TypeScript 6 copy to lint with.
+  // Comments are allowed: oxlint reads this file as JSONC.
+  //
+  // The rule set mirrors what the old eslint.config.mjs enabled — oxlint's
+  // `correctness` category in place of eslint:recommended plus
+  // typescript-eslint's recommendedTypeChecked, with the same seven explicit
+  // rules on top. Run it with `--type-aware`; see package.json's lint scripts.
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "es2024": true
+  },
+  "ignorePatterns": ["dist", "coverage", "node_modules"],
+  "rules": {
+    "prefer-const": "error",
+    "no-var": "error",
+    "no-console": "warn",
+    "eqeqeq": ["error", "always"],
+    "curly": ["error", "all"],
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+    "typescript/no-explicit-any": "warn",
+    // Off for parity: typescript-eslint ships this in strict-type-checked, not in
+    // the recommendedTypeChecked set this config replaces, and oxlint puts it in
+    // `correctness`. Its one hit here is `[...id]` over an ASCII slug in a test.
+    // Delete this line to take the stricter rule, and fix that spread.
+    "typescript/no-misused-spread": "off"
+  },
+  "overrides": [
+    {
+      "files": ["src/**/*.ts"],
+      "env": { "browser": true }
+    },
+    {
+      "files": ["plugins/**/*.ts", "*.config.ts"],
+      "env": { "node": true }
+    },
+    {
+      "files": ["**/*.test.ts", "src/test/**/*.ts"],
+      "env": { "browser": true, "node": true },
+      "globals": {
+        "describe": "readonly",
+        "it": "readonly",
+        "test": "readonly",
+        "expect": "readonly",
+        "beforeAll": "readonly",
+        "beforeEach": "readonly",
+        "afterAll": "readonly",
+        "afterEach": "readonly",
+        "vi": "readonly"
+      }
+    }
+  ]
+}

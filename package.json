@@ -10,8 +10,8 @@
     "clean": "rimraf dist",
     "sync:blog": "node scripts/sync-blog.mjs",
     "sync:card": "python scripts/sync_card.py",
-    "lint": "node -r ./scripts/eslint-ts6.cjs ./node_modules/eslint/bin/eslint.js src plugins --fix",
-    "lint:check": "node -r ./scripts/eslint-ts6.cjs ./node_modules/eslint/bin/eslint.js src plugins",
+    "lint": "oxlint --type-aware --fix src plugins",
+    "lint:check": "oxlint --type-aware src plugins",
     "format": "prettier --write src plugins",
     "format:check": "prettier --check src plugins",
     "test": "vitest",
@@ -59,19 +59,16 @@
     "not dead"
   ],
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^10.16.0",
-    "globals": "^17.15.0",
     "jsdom": "^31.2.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "prettier": "^3.10.2",
     "rimraf": "^6.1.4",
     "sanitize-html": "^2.18.2",
     "terser": "^5.51.4",
     "typescript": "~7.0.2",
-    "typescript-6": "https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz",
-    "typescript-eslint": "^8.75.0",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }

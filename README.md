@@ -68,7 +68,7 @@ Edit `public/data.json` to update:
 - **TypeScript** - Type-safe development
 - **Vite** - Fast build tool & dev server
 - **Vitest** - Modern testing framework
-- **ESLint + Prettier** - Code quality & formatting
+- **Oxlint + Prettier** - Code quality & formatting (type-aware linting on TS 7 via oxlint-tsgolint)
 - **CSS3** - Cascade layers, container queries, `color-mix()`, scroll-driven animation
 - **GitHub Actions** - Automated CI/CD
 

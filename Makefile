@@ -33,8 +33,7 @@ outdated: ## Show what is behind latest
 	@echo
 	@echo "Note: pnpm hides releases younger than minimumReleaseAge (24h by"
 	@echo "default), so a just-published version shows up here a day late."
-	@echo "The 'typescript 6.0.3 -> 7.0.2' row is the deliberate typescript-6"
-	@echo "alias that ESLint lints through; leave it on 6.x."
+	@echo "Use 'make update-now' if you do not want to wait for that window."
 
 update: ## Move every dependency to latest and rewrite the lockfile
 	$(PNPM) up --latest
