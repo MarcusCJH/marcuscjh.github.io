@@ -26,6 +26,11 @@ pnpm run test:run
 pnpm run build
 ```
 
+Dependency updates are a manual run, driven by the [`Makefile`](./Makefile):
+`make help` lists the targets, `make update` moves every dependency to latest
+and rewrites `pnpm-lock.yaml`, and `make verify-clean` then runs the same gates
+CI does from a deleted `node_modules`.
+
 Deployment to GitHub Pages happens automatically via GitHub Actions on push to `master`/`main`.
 
 ## 📁 Project Structure

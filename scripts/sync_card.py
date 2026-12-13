@@ -21,7 +21,7 @@ to the card arrives as a reviewable diff. Nothing here hard-codes a name, a
 URL or a job title; the only constants are encoder settings, which have one
 consumer each and are not content.
 
-    npm run sync:card
+    pnpm run sync:card
 
 `.github/workflows/sync-card.yml` runs this and commits what changes.
 """
