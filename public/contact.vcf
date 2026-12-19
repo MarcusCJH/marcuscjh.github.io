@@ -1,5 +1,6 @@
 BEGIN:VCARD
 VERSION:3.0
+X-GENERATED-BY:scripts/sync_card.py - do not edit by hand
 N:Chan;Marcus;;;
 FN:Marcus Chan
 TITLE:Lead Software Engineer & Cloud Architect

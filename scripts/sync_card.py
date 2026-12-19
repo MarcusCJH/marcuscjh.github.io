@@ -146,6 +146,16 @@ def vcard_lines(data: dict, photo_jpeg: bytes) -> list[str]:
     family, given = name_parts(full_name)
 
     lines = ["BEGIN:VCARD", "VERSION:3.0"]
+
+    # Says what the file is, to whoever opens it in an editor. Nothing else in
+    # public/ marks a generated file, so a hand edit here looks like any other
+    # until the next sync silently reverts it. An X- property is RFC 2426's
+    # own extension point and `X-ABLabel` below is already one, so this fits
+    # the template; readers skip the X- names they do not know, which keeps a
+    # note meant for this repository out of a stranger's address book, where a
+    # `NOTE:` would land in the visible notes field.
+    lines.append("X-GENERATED-BY:scripts/sync_card.py - do not edit by hand")
+
     lines.append(f"N:{escape(family)};{escape(given)};;;")
     lines.append(f"FN:{escape(full_name)}")
 
