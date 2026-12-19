@@ -6,29 +6,32 @@ A modern, responsive portfolio website built with TypeScript, Vite, and modern w
 
 ## 🚀 Quick Start
 
-Requires the Node version in [`.nvmrc`](./.nvmrc) and [pnpm](https://pnpm.io).
-Node 26 no longer ships Corepack, so install pnpm once: `npm install -g pnpm`.
+Requires the Node version in [`.nvmrc`](./.nvmrc) — Vite, Vitest and `tsc` run on
+it, and so does [`scripts/sync-blog.mjs`](./scripts/sync-blog.mjs) — plus
+[Bun](https://bun.com) as the package manager and script runner.
+Install Bun once: `powershell -c "irm bun.sh/install.ps1|iex"` on Windows, or
+`curl -fsSL https://bun.sh/install | bash` elsewhere.
 
 ```bash
 # Install dependencies
-pnpm install
+bun install
 
 # Start development server
-pnpm run dev
+bun run dev
 
 # Run tests (watch mode)
-pnpm run test
+bun run test
 
 # Run tests once, as CI does
-pnpm run test:run
+bun run test:run
 
 # Build for production
-pnpm run build
+bun run build
 ```
 
 Dependency updates are a manual run, driven by the [`Makefile`](./Makefile):
 `make help` lists the targets, `make update` moves every dependency to latest
-and rewrites `pnpm-lock.yaml`, and `make verify-clean` then runs the same gates
+and rewrites `bun.lock`, and `make verify-clean` then runs the same gates
 CI does from a deleted `node_modules`.
 
 Deployment to GitHub Pages happens automatically via GitHub Actions on push to `master`/`main`.

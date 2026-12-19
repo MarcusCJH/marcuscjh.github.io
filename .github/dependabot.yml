@@ -1,12 +1,16 @@
 version: 2
 updates:
-  - package-ecosystem: "npm"
+  - package-ecosystem: "bun"
     directory: "/"
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 5
-    # Keeps package.json ranges and pnpm-lock.yaml in step; "npm" covers pnpm.
+    # Keeps package.json ranges and bun.lock in step.
     versioning-strategy: increase
+    # 24h cooling-off before a release is proposed. Bun has no way to enforce
+    # this locally, and Dependabot's own default is 3 days, slower than we want.
+    cooldown:
+      default-days: 1
     groups:
       all:
         applies-to: version-updates
@@ -16,10 +20,10 @@ updates:
           - "major"
           - "minor"
           - "patch"
-      security:
-        applies-to: security-updates
-        patterns:
-          - "*"
+    # No security-updates group here: Dependabot does not raise security PRs for
+    # the bun ecosystem, and GitHub's dependency graph does not read bun.lock,
+    # so `bun audit` (wired into `make update` and `make verify-clean`) is what
+    # covers vulnerabilities for this project.
     reviewers:
       - "MarcusCJH"
     assignees:

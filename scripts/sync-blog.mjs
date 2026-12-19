@@ -19,8 +19,8 @@
  * answering 404 to them. Retiring a post is deliberate: delete its entry from
  * `content/blog/index.json` and its file beside it.
  *
- *   pnpm run sync:blog
- *   pnpm run sync:blog -- --feed <url>
+ *   bun run sync:blog
+ *   bun run sync:blog --feed <url>
  *
  * The article itself is hosted here so a reader never has to leave to finish
  * it. Medium still holds the canonical URL, so this copy is not what ranks —

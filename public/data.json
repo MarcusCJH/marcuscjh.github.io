@@ -2,13 +2,13 @@
   "_comment": "This file controls all content and navigation for the portfolio website. Simply modify values here to update the site.",
   "_instructions": {
     "config": "config.title is the one job title on the site: the hero, the /card role line, the vCard TITLE, the page <title> and the JSON-LD all read it. Personal information, typed messages, resume settings, and every user-facing label (sections, filters, search, hints, loading). This file is the only place those labels are written: index.html marks each slot with a data-copy path and holds no copy of its own, so an omitted label simply renders empty rather than falling back to a second spelling. The one exception is the timeline search field's accessible name, which keeps a generic floor in the build so the input is never unlabelled",
-    "config.card": "The /card contact page and the vCard it hands out. Everything both of them show is resolved from this file: the role from config.title, the links from config.website, config.resumeUrl and social, the portrait and the vCard's embedded photo from card.photo.source. After changing any of it run `pnpm run sync:card`, which rewrites public/contact.vcf and the cropped portrait and is what CI runs too",
+    "config.card": "The /card contact page and the vCard it hands out. Everything both of them show is resolved from this file: the role from config.title, the links from config.website, config.resumeUrl and social, the portrait and the vCard's embedded photo from card.photo.source. After changing any of it run `bun run sync:card`, which rewrites public/contact.vcf and the cropped portrait and is what CI runs too",
     "seo": "Configure SEO meta tags, Open Graph, Twitter cards, canonical URL, and Google verification",
     "navigation": "Set 'enabled: false' to hide sections and navigation items",
     "social": "Add/remove social media links",
     "showcase": "Add/remove/modify project showcases",
     "timeline": "Add/remove/modify timeline entries (work, education, certifications, awards). Each modalContent.details line is rendered as a bullet; no need to type one. Indent by two spaces to nest a line under the one above, leave a line blank to start a new group, end a line with a parenthesised date range for a role heading or with a colon for a group label, and put prose in description instead",
-    "blog": "Not in this file. Generated into content/blog by `pnpm run sync:blog` — index.json lists the posts, <id>.html holds each article. See content/blog/README.md"
+    "blog": "Not in this file. Generated into content/blog by `bun run sync:blog` — index.json lists the posts, <id>.html holds each article. See content/blog/README.md"
   },
   "config": {
     "name": "marcus.cjh",
@@ -23,7 +23,7 @@
       "cat /etc/skills",
       "ls -la projects/",
       "git status",
-      "pnpm run build"
+      "bun run build"
     ],
     "cvDriveId": "16eXxJWLCsUib7gZKX48jhT85myOxqh0_",
     "resumeUrl": "https://www.marcuscjh.com/marcuscjh-resume",

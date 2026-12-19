@@ -30,34 +30,38 @@ jobs:
       - name: 📥 Checkout
         uses: actions/checkout@v7
 
-      # Must precede setup-node: the pnpm cache needs pnpm on PATH.
-      - name: 📦 Setup pnpm
-        uses: pnpm/action-setup@v6
+      # No version input on purpose: setup-bun reads packageManager from
+      # package.json, so the Bun version stays in exactly one place.
+      - name: 📦 Setup Bun
+        uses: oven-sh/setup-bun@v2
 
+      # Still needed after the move to Bun: the vite/vitest/tsc bins carry
+      # "#!/usr/bin/env node" shebangs and must find a real Node, so this runs
+      # after setup-bun to sit ahead of Bun's node shim on PATH. No cache here —
+      # setup-node's cache backends cannot read bun.lock.
       - name: 🏗️ Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
-          cache: 'pnpm'
 
-      # Fails if pnpm-lock.yaml is out of sync with package.json.
+      # Fails if bun.lock is out of sync with package.json.
       - name: 📦 Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: 🔍 Run oxlint
-        run: pnpm run lint:check
+        run: bun run lint:check
 
       - name: 💅 Run Prettier check
-        run: pnpm run format:check
+        run: bun run format:check
 
       - name: 📝 Run TypeScript check
-        run: pnpm exec tsc --noEmit
+        run: bun x tsc --noEmit
 
       - name: 🧪 Run tests with coverage
-        run: pnpm run test:coverage
+        run: bun run test:coverage
 
       - name: 🔨 Build project
-        run: pnpm run build
+        run: bun run build
 
       - name: 🔎 Verify build output
         run: |

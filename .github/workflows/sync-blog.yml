@@ -25,22 +25,26 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Must precede setup-node: the pnpm cache needs pnpm on PATH.
-      - name: 📦 Setup pnpm
-        uses: pnpm/action-setup@v6
+      # No version input on purpose: setup-bun reads packageManager from
+      # package.json, so the Bun version stays in exactly one place.
+      - name: 📦 Setup Bun
+        uses: oven-sh/setup-bun@v2
 
+      # sync-blog.mjs is run by Node, so a real Node has to be on PATH ahead of
+      # Bun's node shim — hence this runs after setup-bun. No cache here —
+      # setup-node's cache backends cannot read bun.lock.
       - uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
-          cache: 'pnpm'
 
       # sync-blog.mjs imports sanitize-html, so the dev dependencies have to be
-      # on disk before the feed is pulled.
+      # on disk before the feed is pulled. Fails if bun.lock is out of sync
+      # with package.json.
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Pull the feed
-        run: pnpm run sync:blog
+        run: bun run sync:blog
 
       - name: Commit any changes
         run: |

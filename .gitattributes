@@ -14,4 +14,4 @@
 # SVG is text, so it is normalised to LF like source files
 *.svg text
 
-pnpm-lock.yaml -diff
+bun.lock -diff

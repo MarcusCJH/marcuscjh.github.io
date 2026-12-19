@@ -13,7 +13,7 @@ import { loadSiteData } from './site-data.ts';
  * address book, where it is hardest to correct. These assertions are what
  * makes "data.json is the source of truth" true rather than intended.
  *
- * A failure here means: run `pnpm run sync:card` and commit the result.
+ * A failure here means: run `bun run sync:card` and commit the result.
  */
 const RAW = readFileSync(resolve(import.meta.dirname, '../public/contact.vcf'), 'utf8');
 
