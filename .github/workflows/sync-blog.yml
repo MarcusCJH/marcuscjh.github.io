@@ -25,26 +25,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # No version input on purpose: setup-bun reads packageManager from
-      # package.json, so the Bun version stays in exactly one place.
-      - name: 📦 Setup Bun
-        uses: oven-sh/setup-bun@v2
-
-      # sync-blog.mjs is run by Node, so a real Node has to be on PATH ahead of
-      # Bun's node shim — hence this runs after setup-bun. No cache here —
-      # setup-node's cache backends cannot read bun.lock.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-python@v7
         with:
-          node-version-file: '.nvmrc'
+          python-version: '3.15'
 
-      # sync-blog.mjs imports sanitize-html, so the dev dependencies have to be
-      # on disk before the feed is pulled. Fails if bun.lock is out of sync
-      # with package.json.
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      # Pinned for the same reason Pillow is in sync-card.yml: the sanitiser
+      # decides the committed bytes, so an unpinned upgrade would rewrite
+      # every article. Bumping this is fine — expect a one-off diff when you
+      # do.
+      - name: Install nh3
+        run: pip install --disable-pip-version-check nh3==0.3.8
 
       - name: Pull the feed
-        run: bun run sync:blog
+        run: python scripts/sync_blog.py
 
       - name: Commit any changes
         run: |

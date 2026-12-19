@@ -1,0 +1,42 @@
+# Ruff over `scripts/`, which is every line of Python this repository has.
+# It is the counterpart to oxlint and Prettier over `src` and `plugins`, and
+# `bun run lint` / `bun run format` run all of them together.
+
+# The scripts are the only consumers of their own code and nothing imports
+# them from outside, so the tree is small and named explicitly rather than
+# discovered.
+include = ["scripts/*.py"]
+
+# Prettier's printWidth, so prose wrapped for one file reads the same in the
+# other.
+line-length = 100
+
+# The floor, not the ceiling: the workflows run 3.15. Pinning the oldest
+# interpreter a contributor might have locally keeps pyupgrade from rewriting
+# these scripts into syntax that one cannot parse.
+target-version = "py312"
+
+[lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes: unused imports and names, broken format strings
+    "I",   # isort: one import order, applied rather than argued about
+    "UP",  # pyupgrade
+    "B",   # bugbear: the mutable-default and loop-variable traps
+    "SIM", # flake8-simplify
+    "RUF", # ruff's own, including the ambiguous-unicode checks
+]
+
+ignore = [
+    # The formatter owns line width, and what it cannot split is a string or a
+    # comment — here, the lines of README prose inside generate_readme.py's
+    # template, where a `# noqa` would end up in the published README.
+    "E501",
+]
+
+[lint.isort]
+# `portfolio_data` is a sibling script, not a package from PyPI; saying so
+# keeps it in its own block below Pillow and nh3 instead of being shuffled in
+# among them.
+known-first-party = ["portfolio_data"]

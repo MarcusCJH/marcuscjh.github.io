@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The identity `public/data.json` owns, resolved once for both Python scripts.
+"""The identity `public/data.json` owns, resolved once for every script here.
 
 `generate_readme.py` and `sync_card.py` publish the same handful of facts —
 the owner's name, the site's one job title, its address, where he is — in two
@@ -9,12 +9,13 @@ and "Singapore" spelled out in it and `https://marcuscjh.com` written three
 times, while data.json already carried all three. Resolving them here means a
 rename, a new title or a move is one edit to data.json.
 
-`scripts/sync-blog.mjs` reads data.json too, for the Medium handle behind the
-feed URL. It cannot import this: it is Node, because it needs the HTML
-sanitiser. Two loaders in two languages is the cost of that and is left
-alone — bridging them would be more machinery than the one field is worth.
+`sync_blog.py` reads data.json for the Medium handle behind the feed URL, and
+`generate_readme.py` for the profile the Writing section links; both go
+through `social_url` below. That script was Node until the sanitiser gained a
+Python binding, which is why this file once described a second loader in a
+second language; there is one loader now.
 
-Paths resolve against the repository, not the working directory, so either
+Paths resolve against the repository, not the working directory, so every
 script runs correctly from anywhere; the workflows run them from the root.
 """
 
@@ -49,3 +50,17 @@ def website(config: dict) -> str:
 def location(config: dict) -> str:
     """The single locality the card carries, which is what a city-state is."""
     return (config.get("card") or {}).get("location") or ""
+
+
+def social_url(data: dict, platform: str) -> str:
+    """The address data.json carries for one platform, or "".
+
+    `social[]` is the site's own list of links — the footer renders it — so
+    the README's badges and the Medium feed URL are derived from it rather
+    than written down a second time. Entries name themselves with `platform`;
+    `name` is accepted because some of them used to.
+    """
+    for entry in data.get("social", []):
+        if (entry.get("platform") or entry.get("name")) == platform:
+            return entry.get("url") or ""
+    return ""

@@ -10,12 +10,21 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from portfolio_data import ROOT, job_title, load_data, location, owner_name, website
+from portfolio_data import (
+    ROOT,
+    job_title,
+    load_data,
+    location,
+    owner_name,
+    social_url,
+    website,
+)
 
 # ---------------------------------------------------------------------------
 # Badge config — maps data.json values to shields.io params
 # ---------------------------------------------------------------------------
 
+# fmt: off
 # Keyed on timeline[].company, which is the only part data.json decides; the
 # colour, logo and title prefixes are presentation and live here. `label` is
 # the vendor's name as a badge wants it, so it is given only where that is
@@ -101,13 +110,15 @@ SKILL_LOGOS = {
     "Agile / Scrum": "scrumalliance", "Jira": "jira",
 }
 
+# fmt: on
+
 # Label and badge colour per data.json skill category (order comes from data.json)
 SKILL_CFG = {
-    "languages":  ("Languages", "3178C6"),
-    "fullstack":  ("Full Stack", "009485"),
-    "cloud":      ("Cloud", "FF9900"),
-    "platform":   ("Platform & DevOps", "844FBA"),
-    "ai":         ("AI & Data", "D62976"),
+    "languages": ("Languages", "3178C6"),
+    "fullstack": ("Full Stack", "009485"),
+    "cloud": ("Cloud", "FF9900"),
+    "platform": ("Platform & DevOps", "844FBA"),
+    "ai": ("AI & Data", "D62976"),
     "leadership": ("Leadership", "4A5568"),
 }
 
@@ -115,12 +126,13 @@ SKILL_CFG = {
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def shield_enc(s: str) -> str:
     # Characters that need percent-encoding in a shields.io path segment
-    _ENCODE = set('#%?&=+/')
+    _ENCODE = set("#%?&=+/")
     result = []
     for c in s:
-        if c in ("-", "–", "—"):
+        if c in ("-", "–", "—"):  # noqa: RUF001 — the dashes are the subject
             result.append("--")
         elif c == "_":
             result.append("__")
@@ -133,9 +145,13 @@ def shield_enc(s: str) -> str:
     return "".join(result)
 
 
-def make_badge(label: str, message: str | None = None,
-               color: str = "555555", logo: str | None = None,
-               style: str = "flat-square") -> str:
+def make_badge(
+    label: str,
+    message: str | None = None,
+    color: str = "555555",
+    logo: str | None = None,
+    style: str = "flat-square",
+) -> str:
     text = shield_enc(label)
     if message is not None:
         text += f"-{shield_enc(message)}"
@@ -155,7 +171,10 @@ def strip_detail(item: str) -> str:
 def cert_cfg(company: str) -> dict:
     """Badge presentation for a vendor, defaulted for one CERT_CFG omits."""
     return {
-        "label": company, "color": "555555", "logo": None, "strip": [],
+        "label": company,
+        "color": "555555",
+        "logo": None,
+        "strip": [],
         **CERT_CFG.get(company, {}),
     }
 
@@ -164,7 +183,7 @@ def cert_message(title: str, cfg: dict) -> str:
     msg = title
     for prefix in cfg.get("strip", []):
         if msg.startswith(prefix):
-            msg = msg[len(prefix):]
+            msg = msg[len(prefix) :]
             break
     msg = re.sub(r"\s*\(\d+\)$", "", msg)
     m = re.search(r"\(([A-Z®©]+)\)$", msg)
@@ -173,7 +192,7 @@ def cert_message(title: str, cfg: dict) -> str:
     if len(msg) > 30:
         words, acc = msg.split(), []
         for w in words:
-            if acc and len(" ".join(acc + [w])) > 25:
+            if acc and len(" ".join([*acc, w])) > 25:
                 break
             acc.append(w)
         msg = " ".join(acc)
@@ -200,8 +219,7 @@ WRITING_COUNT = 3
 # How many rows the Featured Projects table gets. A README is a greeting, not
 # the portfolio; the site itself carries the rest, behind the link below it.
 PROJECT_COUNT = 6
-MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
-          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
 def load_posts(path: Path = BLOG_INDEX) -> list[dict]:
@@ -270,15 +288,17 @@ def github_api(method: str, path: str, token: str, body: dict | None = None) -> 
         print(f"GitHub API {e.code}: {e.read().decode()}", file=sys.stderr)
         sys.exit(1)
 
+
 # ---------------------------------------------------------------------------
 # README generation
 # ---------------------------------------------------------------------------
 
+
 def generate_readme(data: dict) -> str:
-    config   = data["config"]
+    config = data["config"]
     timeline = data["timeline"]
     showcase = data["showcase"]
-    skills   = data.get("skills", {})
+    skills = data.get("skills", {})
 
     # ── Identity ────────────────────────────────────────────────────────────
     # The heading, the line under it and every link back to the site used to
@@ -339,8 +359,7 @@ def generate_readme(data: dict) -> str:
 
     unstyled = [p for p, *_ in socials if p not in SOCIAL_STYLE and p != "Portfolio"]
     if unstyled:
-        print(f"note: no SOCIAL_STYLE for {', '.join(unstyled)} — grey, no logo",
-              file=sys.stderr)
+        print(f"note: no SOCIAL_STYLE for {', '.join(unstyled)} — grey, no logo", file=sys.stderr)
 
     social_links = "\n".join(
         f"[{make_badge(label, color=color, logo=logo, style='for-the-badge')}]({url})"
@@ -365,9 +384,7 @@ def generate_readme(data: dict) -> str:
 
     # CERT_CFG order drives display order; any unlisted vendor goes last
     ordered = list(CERT_CFG) + [c for c in groups if c not in CERT_CFG]
-    cert_rows = [
-        f"**{c}** &nbsp; {' '.join(groups[c])}" for c in ordered if c in groups
-    ]
+    cert_rows = [f"**{c}** &nbsp; {' '.join(groups[c])}" for c in ordered if c in groups]
 
     cert_section = "  \n".join(cert_rows)
 
@@ -385,19 +402,16 @@ def generate_readme(data: dict) -> str:
             continue
         title = proj.get("title", modal.get("title", "")).replace("|", "\\|")
         techs = " · ".join(proj.get("technologies", [])).replace("|", "\\|")
-        links = [dict(l, url=abs_url(l["url"], site)) for l in links]
+        links = [dict(link, url=abs_url(link["url"], site)) for link in links]
         link_parts = [
-            f"[{link_icon(l['text'])} {l['text']}]({l['url']})"
-            for l in links
+            f"[{link_icon(link['text'])} {link['text']}]({link['url']})" for link in links
         ]
         table_rows.append(
-            f"| **[{title}]({links[0]['url']})** | `{techs}` | "
-            f"{'&nbsp;&nbsp;'.join(link_parts)} |"
+            f"| **[{title}]({links[0]['url']})** | `{techs}` | {'&nbsp;&nbsp;'.join(link_parts)} |"
         )
 
     if skipped:
-        print(f"note: skipped linkless showcase entries: {', '.join(skipped)}",
-              file=sys.stderr)
+        print(f"note: skipped linkless showcase entries: {', '.join(skipped)}", file=sys.stderr)
 
     projects_table = "\n".join(table_rows)
 
@@ -412,17 +426,13 @@ def generate_readme(data: dict) -> str:
     if post_lines:
         # Medium holds the full archive; the site is the fallback if the
         # profile link ever leaves data.json.
-        profile = next(
-            (s["url"] for s in data.get("social", []) if s.get("platform") == "Medium"),
-            site,
-        )
+        profile = social_url(data, "Medium") or site
         more = (
             f'\n\n<div align="right"><a href="{profile}">All {len(posts)} posts →</a></div>'
-            if len(posts) > len(post_lines) else ""
+            if len(posts) > len(post_lines)
+            else ""
         )
-        writing_section = (
-            "---\n\n## Writing\n\n" + "\n".join(post_lines) + more + "\n\n"
-        )
+        writing_section = "---\n\n## Writing\n\n" + "\n".join(post_lines) + more + "\n\n"
 
     # ── Assemble ──────────────────────────────────────────────────────────────
     return f"""\
@@ -472,6 +482,7 @@ def generate_readme(data: dict) -> str:
 <sub>Updated automatically from <a href="{site}">{site_label}</a></sub>
 </div>
 """
+
 
 # ---------------------------------------------------------------------------
 # Entry point

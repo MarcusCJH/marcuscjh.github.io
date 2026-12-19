@@ -6,9 +6,12 @@ A modern, responsive portfolio website built with TypeScript, Vite, and modern w
 
 ## 🚀 Quick Start
 
-Requires the Node version in [`.nvmrc`](./.nvmrc) — Vite, Vitest and `tsc` run on
-it, and so does [`scripts/sync-blog.mjs`](./scripts/sync-blog.mjs) — plus
-[Bun](https://bun.com) as the package manager and script runner.
+Requires the Node version in [`.nvmrc`](./.nvmrc) — Vite, Vitest and `tsc` run
+on it — plus [Bun](https://bun.com) as the package manager and script runner.
+The scripts in [`scripts/`](./scripts) are Python 3; the two that reach past
+the standard library say so at the top. `bun run lint` and `bun run format`
+cover them with [ruff](https://docs.astral.sh/ruff/) alongside oxlint and
+Prettier, so install it once: `pip install ruff`.
 Install Bun once: `powershell -c "irm bun.sh/install.ps1|iex"` on Windows, or
 `curl -fsSL https://bun.sh/install | bash` elsewhere.
 

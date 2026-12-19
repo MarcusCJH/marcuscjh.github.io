@@ -1,6 +1,6 @@
 # content/blog
 
-Generated, all of it, by `scripts/sync-blog.mjs` from the Medium feed:
+Generated, all of it, by `scripts/sync_blog.py` from the Medium feed:
 
 | | |
 |---|---|
@@ -24,8 +24,8 @@ whatever differs.
 ## What is in an article file
 
 The body only — no `<html>`, no heading above it, no site chrome. The
-page shell adds those. The HTML has been through `sanitize-html` against a
-small allowlist, Medium's tracking pixel and its sign-off paragraph are
+page shell adds those. The HTML has been through `nh3` — Ammonia, which
+parses the markup the way a browser does — against a small allowlist, Medium's tracking pixel and its sign-off paragraph are
 dropped, and `h3`/`h4` are promoted to `h2`/`h3` so each page has one `h1` and
 a correct outline beneath it.
 
