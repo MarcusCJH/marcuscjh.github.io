@@ -40,13 +40,11 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.15'
+          python-version-file: '.python-version'
 
-      # Pinned: the encoders' version decides the output bytes, so an
-      # unpinned Pillow would rewrite both artifacts on an unrelated upgrade.
-      # Bumping this is fine — expect a one-off diff when you do.
-      - name: Install Pillow
-        run: pip install --disable-pip-version-check Pillow==13.0.0
+      # Versions are pinned in requirements.txt, where Dependabot can see them.
+      - name: Install Python tooling
+        run: pip install --disable-pip-version-check -r requirements.txt
 
       - name: Rebuild the card artifacts
         run: python scripts/sync_card.py

@@ -8,10 +8,12 @@ A modern, responsive portfolio website built with TypeScript, Vite, and modern w
 
 Requires the Node version in [`.nvmrc`](./.nvmrc) — Vite, Vitest and `tsc` run
 on it — plus [Bun](https://bun.com) as the package manager and script runner.
-The scripts in [`scripts/`](./scripts) are Python 3; the two that reach past
+The scripts in [`scripts/`](./scripts) are Python 3, pinned in
+[`.python-version`](./.python-version); the two that reach past
 the standard library say so at the top. `bun run lint` and `bun run format`
 cover them with [ruff](https://docs.astral.sh/ruff/) alongside oxlint and
-Prettier, so install it once: `pip install ruff`.
+Prettier, so install the pinned set once:
+`pip install -r requirements.txt`.
 Install Bun once: `powershell -c "irm bun.sh/install.ps1|iex"` on Windows, or
 `curl -fsSL https://bun.sh/install | bash` elsewhere.
 

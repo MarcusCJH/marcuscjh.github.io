@@ -27,14 +27,11 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.15'
+          python-version-file: '.python-version'
 
-      # Pinned for the same reason Pillow is in sync-card.yml: the sanitiser
-      # decides the committed bytes, so an unpinned upgrade would rewrite
-      # every article. Bumping this is fine — expect a one-off diff when you
-      # do.
-      - name: Install nh3
-        run: pip install --disable-pip-version-check nh3==0.3.8
+      # Versions are pinned in requirements.txt, where Dependabot can see them.
+      - name: Install Python tooling
+        run: pip install --disable-pip-version-check -r requirements.txt
 
       - name: Pull the feed
         run: python scripts/sync_blog.py

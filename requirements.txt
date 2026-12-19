@@ -1,0 +1,22 @@
+# The Python packages CI installs, and the ones `bun run lint` and
+# `bun run format` need locally. Pinned on purpose: each version decides bytes
+# that get committed or checked, so an unpinned upgrade would surface as an
+# unrelated diff. Bumping any of them is fine -- expect a one-off diff, and run
+# `bun run format` after a ruff bump.
+#
+# These live here rather than inline in the workflows so Dependabot can watch
+# them: it parses manifests, and cannot see a version pinned inside a `run:`
+# step.
+
+# Linter and formatter for scripts/, alongside oxlint and Prettier for the
+# TypeScript. A formatter that drifts turns an unrelated upgrade into a
+# whole-file diff -- and a local copy that disagrees with CI's fails the gate.
+ruff==0.17.8
+
+# HTML sanitiser for the blog sync. Decides the committed bytes of every
+# article under content/blog.
+nh3==0.3.8
+
+# Image encoders for the contact card. Decides the output bytes of public/card
+# and the cropped portrait.
+Pillow==13.0.0

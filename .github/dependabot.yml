@@ -57,3 +57,33 @@ updates:
     commit-message:
       prefix: "chore"
       include: "scope"
+
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 5
+    # requirements.txt holds exact pins, so a bump is always a file change.
+    versioning-strategy: increase
+    cooldown:
+      default-days: 1
+    groups:
+      all:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "major"
+          - "minor"
+          - "patch"
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+    reviewers:
+      - "MarcusCJH"
+    assignees:
+      - "MarcusCJH"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
