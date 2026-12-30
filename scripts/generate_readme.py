@@ -42,13 +42,17 @@ CERT_CFG = {
     "Google Cloud": {
         "label": "GCP", "color": "4285F4", "logo": "google-cloud",
     },
-    "HashiCorp": {
-        "color": "7B42BC", "logo": "terraform",
+    "IBM Professional Certification": {
+        "label": "HashiCorp", "color": "7B42BC", "logo": "terraform",
         "strip": ["HashiCorp Certified: "],
     },
     "Databricks": {
         "color": "FF3621", "logo": "databricks",
         "strip": ["Databricks Certified "],
+    },
+    "NVIDIA": {
+        "color": "76B900", "logo": "nvidia",
+        "strip": ["NVIDIA-Certified Associate: ", "NVIDIA-Certified "],
     },
     "Scrum Alliance": {
         "color": "009FDA", "logo": "scrumalliance",
@@ -189,6 +193,8 @@ def cert_message(title: str, cfg: dict) -> str:
     m = re.search(r"\(([A-Z®©]+)\)$", msg)
     if m:
         return m.group(1)
+    # A badge is terse; "&" reads the same and keeps a name under the cut below.
+    msg = msg.replace(" and ", " & ")
     if len(msg) > 30:
         words, acc = msg.split(), []
         for w in words:
