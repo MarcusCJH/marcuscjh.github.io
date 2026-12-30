@@ -875,8 +875,24 @@
       }
     },
     {
-      "category": "work",
+      "category": "certification",
       "order": 20,
+      "startDate": "Dec 2026",
+      "company": "NVIDIA",
+      "title": "NVIDIA-Certified Associate: AI Infrastructure and Operations",
+      "modalContent": {
+        "title": "NVIDIA-Certified Associate: AI Infrastructure and Operations",
+        "subtitle": "Dec 2026",
+        "location": "Online",
+        "details": [
+          "AI infrastructure fundamentals across GPU compute, networking, and storage",
+          "Deployment, management, and monitoring of AI workloads in the data centre and cloud"
+        ]
+      }
+    },
+    {
+      "category": "work",
+      "order": 21,
       "startDate": "Apr 2021",
       "endDate": "Present",
       "company": "Accenture",
