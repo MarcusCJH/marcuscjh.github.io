@@ -214,10 +214,16 @@ function renderAwards(awards: ModalContentAward[]): SafeHtml {
   )}<span>Awards</span></h3><ul class="modal-awards-list">${items}</ul></div>`;
 }
 
+/**
+ * Link labels that send the reader somewhere rather than to source code —
+ * a live demo, a page to view, a credential to verify. Everything else is
+ * taken to be a repository and gets the code icon.
+ */
+const DESTINATION_LINK = /\b(live|view|verify)\b/i;
+
 function renderLinks(links: { text: string; url: string }[]): SafeHtml {
   const items = links.map(link => {
-    const isLive =
-      link.text.toLowerCase().includes('live') || link.text.toLowerCase().includes('view');
+    const isLive = DESTINATION_LINK.test(link.text);
     // A link to this site's own blog post stays in the tab; only somewhere
     // else gets a new one.
     const external = /^https?:\/\//i.test(link.url);

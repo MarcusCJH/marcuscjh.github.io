@@ -645,7 +645,8 @@
         "location": "Online",
         "details": [
           "Core Alibaba Cloud services and architecture fundamentals",
-          "Cloud computing concepts and best practices"
+          "Cloud computing concepts and best practices",
+          "Credential ID: IACA01190600433298"
         ]
       }
     },
@@ -661,7 +662,8 @@
         "location": "Online",
         "details": [
           "Advanced Alibaba Cloud architecture design and implementation",
-          "Enterprise cloud solutions and migration strategies"
+          "Enterprise cloud solutions and migration strategies",
+          "Credential ID: ALI019121738"
         ]
       }
     },
@@ -700,16 +702,22 @@
     {
       "category": "certification",
       "order": 9,
-      "startDate": "Mar 2021",
+      "startDate": "Apr 2021",
       "company": "Scrum Alliance",
       "title": "Certified ScrumMaster® (CSM®)",
       "modalContent": {
         "title": "Certified ScrumMaster® (CSM®)",
-        "subtitle": "Mar 2021",
+        "subtitle": "Apr 2021",
         "location": "Online",
         "details": [
           "Agile methodology and Scrum framework expertise",
           "Team facilitation and project management"
+        ],
+        "links": [
+          {
+            "text": "Verify credential",
+            "url": "https://app.badgecert.com/public/badges/atvymuiq"
+          }
         ]
       }
     },
@@ -758,6 +766,12 @@
         "details": [
           "AWS cloud concepts, services, and architecture",
           "Cloud security, pricing, and best practices"
+        ],
+        "links": [
+          {
+            "text": "Verify credential",
+            "url": "https://www.credly.com/badges/7083f8e3-a86c-4758-b9d8-31687ebd29f4"
+          }
         ]
       }
     },
@@ -774,6 +788,12 @@
         "details": [
           "Product ownership and backlog management",
           "Agile product development and stakeholder collaboration"
+        ],
+        "links": [
+          {
+            "text": "Verify credential",
+            "url": "https://app.badgecert.com/public/badges/winaegmv"
+          }
         ]
       }
     },
@@ -782,14 +802,20 @@
       "order": 14,
       "startDate": "Aug 2023",
       "company": "Google Cloud",
-      "title": "Cloud Digital Leader",
+      "title": "Cloud Digital Leader Certification",
       "modalContent": {
-        "title": "Cloud Digital Leader",
+        "title": "Cloud Digital Leader Certification",
         "subtitle": "Aug 2023",
         "location": "Online",
         "details": [
           "Google Cloud Platform fundamentals and services",
           "Digital transformation and cloud adoption strategies"
+        ],
+        "links": [
+          {
+            "text": "Verify credential",
+            "url": "https://www.credly.com/badges/8db9b9b6-002e-4b2b-b4cc-7f1f4f9f4e25"
+          }
         ]
       }
     },
@@ -806,6 +832,12 @@
         "details": [
           "Data engineering on Databricks Lakehouse platform",
           "Big data processing, ETL pipelines, and analytics"
+        ],
+        "links": [
+          {
+            "text": "Verify credential",
+            "url": "https://www.credential.net/149083af-159a-4ea5-9fdb-baadd01af0f9"
+          }
         ]
       }
     },
@@ -813,7 +845,7 @@
       "category": "certification",
       "order": 16,
       "startDate": "Jul 2024",
-      "company": "HashiCorp",
+      "company": "IBM Professional Certification",
       "title": "HashiCorp Certified: Terraform Associate (003)",
       "modalContent": {
         "title": "HashiCorp Certified: Terraform Associate (003)",
@@ -822,6 +854,12 @@
         "details": [
           "Infrastructure as Code with Terraform",
           "Cloud resource provisioning and automation"
+        ],
+        "links": [
+          {
+            "text": "Verify credential",
+            "url": "https://www.credly.com/badges/ffc70140-60fe-4959-9b00-5993622a6562"
+          }
         ]
       }
     },
@@ -838,6 +876,12 @@
         "details": [
           "AWS AI/ML services including SageMaker and Bedrock",
           "AI solution design and implementation"
+        ],
+        "links": [
+          {
+            "text": "Verify credential",
+            "url": "https://www.credly.com/badges/56211e06-e79e-4adc-8082-2a37a1937833"
+          }
         ]
       }
     },
@@ -855,6 +899,12 @@
           "Developing, deploying, and debugging cloud-based applications on AWS",
           "AWS SDK, CLI, and service APIs including Lambda, DynamoDB, S3, and API Gateway",
           "CI/CD pipelines, infrastructure as code, and serverless application patterns"
+        ],
+        "links": [
+          {
+            "text": "Verify credential",
+            "url": "https://www.credly.com/badges/8da6e81a-3e46-44dd-a621-7128db9cebd2"
+          }
         ]
       }
     },
@@ -863,14 +913,20 @@
       "order": 19,
       "startDate": "Nov 2026",
       "company": "Anthropic",
-      "title": "Claude Certified Associate: Foundations",
+      "title": "Claude Certified Associate - Foundations",
       "modalContent": {
-        "title": "Claude Certified Associate: Foundations",
+        "title": "Claude Certified Associate - Foundations",
         "subtitle": "Nov 2026",
         "location": "Online",
         "details": [
           "Practical, everyday use of Claude across business and technical workflows",
           "Prompting techniques, Claude product surfaces, and responsible AI practices"
+        ],
+        "links": [
+          {
+            "text": "Verify credential",
+            "url": "https://www.credly.com/badges/256aae92-6336-4007-8950-4c21ec2507e2"
+          }
         ]
       }
     },
@@ -887,6 +943,12 @@
         "details": [
           "AI infrastructure fundamentals across GPU compute, networking, and storage",
           "Deployment, management, and monitoring of AI workloads in the data centre and cloud"
+        ],
+        "links": [
+          {
+            "text": "Verify credential",
+            "url": "https://www.credential.net/cce23482-17c1-4fac-ae62-48dba4ae1a22"
+          }
         ]
       }
     },
